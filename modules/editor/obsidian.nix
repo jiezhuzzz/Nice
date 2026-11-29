@@ -48,6 +48,7 @@
           obsidian-git
           templater-obsidian
           obsidian-iconic
+          obsidian-admonition
           {
             pkg = obsidian-minimal-settings;
             settings = {
