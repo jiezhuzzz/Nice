@@ -54,6 +54,10 @@
             settings = {
               lightScheme = "minimal-catppuccin-light";
               darkScheme = "minimal-catppuccin-dark";
+              lineWidth = 50;
+              lineWidthWide = 80;
+              tableWidth = "table-wide";
+              imgWidth = "img-wide";
             };
           }
         ];
