@@ -15,6 +15,9 @@
           scale = 1.5;
           smart_auto_hide = true;
           reserve_space = false;
+          start = ["workspaces"];
+          center = ["clock"];
+          end = ["media" "tray" "clipboard" "battery" "session"];
         };
 
         shell = {
