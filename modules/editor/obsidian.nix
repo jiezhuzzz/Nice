@@ -137,6 +137,14 @@
               }
             '';
           }
+          {
+            name = "hide-tab-list";
+            text = ''
+              .mod-root .workspace-tab-header-tab-list {
+                display: none;
+              }
+            '';
+          }
         ];
         defaultSettings.appearance = {
           theme = "system";
