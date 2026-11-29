@@ -37,7 +37,6 @@
           attachmentFolderPath = "Assets";
         };
         defaultSettings.communityPlugins = with pkgs; [
-          obsidian-tasks-plugin
           obsidian-git
           templater-obsidian
           obsidian-iconic
