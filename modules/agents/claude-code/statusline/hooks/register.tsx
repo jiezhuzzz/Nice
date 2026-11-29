@@ -40,10 +40,11 @@ const FOOTER_CHROME_COLUMNS = 5
 const MODE_LABEL_COLUMNS = 24
 const HINT_SEPARATOR_COLUMNS = 3
 
-// The engine has no call that answers the effort. It rides on tool and stop
-// events, and a change by `/effort` or `/model` shows only as the line the
-// command prints, kept as a row in these forms (2.1.327). In the terminal
-// `command.run` resolves without that text, the model picker's above all.
+// The engine has no call that answers the effort, and the classic events that
+// carry it skip the `user` tier where cc-plugin-sec-default is seated. A change
+// by `/effort` or `/model` shows only as the line the command prints, kept as a
+// row in these forms (2.1.327). In the terminal `command.run` resolves without
+// that text, the model picker's above all.
 const COMMAND_SAID =
   /^<local-command-stdout>(?:(?:Set effort level to|Effort level set to) (low|medium|high|xhigh|max|auto)\b|Set model to .* with `(low|medium|high|xhigh|max)` effort|Set model to )/
 
@@ -110,10 +111,8 @@ const segment = (id: SegmentId, text: string, bold?: boolean): Segment => ({
 
 let hint = ''
 // What `/effort` or `/model` last set for the session; null is `auto`. The
-// engine keeps a set level across a model switch and otherwise runs each
-// model at its own, so the level an event reported holds for one model only.
+// engine keeps a set level across a model switch.
 let chosen: string | null | undefined
-let seen: string | undefined
 let configured: { model: string; level: string | undefined } | undefined
 let git: ({ cwd: string; at: number } & Git) | undefined
 
@@ -142,8 +141,8 @@ const readGit = async ($: EngineInterface, cwd: string, now: number): Promise<Gi
 }
 
 const readEffort = async ($: EngineInterface, model: string): Promise<string | undefined> => {
-  if (seen !== undefined || chosen !== undefined) {
-    return seen ?? chosen ?? undefined
+  if (chosen !== undefined) {
+    return chosen ?? undefined
   }
 
   if (configured?.model !== model) {
@@ -190,11 +189,7 @@ const segmentsOf = async ($: EngineInterface): Promise<Segment[]> => {
   ].filter((part): part is Segment => part !== false)
 }
 
-const observe = ($: EngineInterface, e: { agent_id?: string; effort?: { level?: string } }) => {
-  if (e.agent_id === undefined && e.effort?.level !== undefined) {
-    seen = e.effort.level
-  }
-
+const refresh = ($: EngineInterface) => {
   // A tool may have moved HEAD.
   git = undefined
   $.ui.invalidate('ui.render')
@@ -216,13 +211,12 @@ const hear = (
     chosen = level === 'auto' ? null : level
   }
 
-  seen = undefined
   $.ui.invalidate('ui.render')
 }
 
 export const register: Register = on => {
-  on('classic.PostToolUse', ($, e, next) => (observe($, e), next(e)))
-  on('classic.Stop', ($, e, next) => (observe($, e), next(e)))
+  on('tool.call', ($, e, next) => next(e).finally(() => refresh($)))
+  on('turn.complete', ($, e, next) => (refresh($), next(e)))
   on('session.append', { door: 'command' }, ($, e, next) => (hear($, e), next(e)))
 
   on('session.start', ($, e, next) => {
