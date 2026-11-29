@@ -60,6 +60,19 @@
           "templates"
           "word-count"
         ];
+        # Obsidian sizes a Bases column with no saved columnSize to its widest
+        # value, clamped between these two unitless pixel counts (default 40
+        # and 300).
+        defaultSettings.cssSnippets = [
+          {
+            name = "bases-autofit";
+            text = ''
+              body {
+                --bases-table-column-max-width: 100000;
+              }
+            '';
+          }
+        ];
         defaultSettings.appearance = {
           theme = "system";
           baseFontSize = 16;
