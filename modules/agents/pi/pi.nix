@@ -85,7 +85,7 @@ in {
       package = llmAgents.pi;
       configDir = "${config.xdg.configHome}/pi/agent";
       settings = {
-        defaultProvider = "openai";
+        defaultProvider = "openai-codex";
         defaultModel = "gpt-6-astra";
         enabledModels = [
           "openai/gpt-6-astra"
