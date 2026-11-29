@@ -3,6 +3,7 @@
     core
     fish
     zed
+    obsidian
     rime
     ghostty
     ssh-identities

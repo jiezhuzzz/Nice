@@ -15,9 +15,12 @@
       ];
     };
 
-    provides.to-users.homeManager.programs.zed-editor.userSettings = {
-      buffer_font_size = 18;
-      ui_font_size = 20;
+    provides.to-users.homeManager = {
+      programs.zed-editor.userSettings = {
+        buffer_font_size = 18;
+        ui_font_size = 20;
+      };
+      nice.obsidian.zoom = 1;
     };
   };
 }
