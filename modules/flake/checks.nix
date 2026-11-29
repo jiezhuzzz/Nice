@@ -2,7 +2,6 @@
   config,
   den,
   lib,
-  nice,
   ...
 }: let
   output = entity: lib.getAttrFromPath entity.intoAttr config.flake;
@@ -12,8 +11,6 @@
     if entity.class == "homeManager"
     then (output entity).activationPackage
     else toplevelOf (output entity);
-
-  parkedCodex = toplevelOf ((output den.hosts.x86_64-linux.nixps).extendModules {modules = [{home-manager.users.${nice.user.name}.imports = [(den.lib.aspects.resolve "homeManager" den.aspects.codex)];}];});
 in {
   perSystem = {
     pkgs,
@@ -29,7 +26,6 @@ in {
         evalAll "eval" (den.hosts.aarch64-darwin or {})
         // {
           agenix-rules = pkgs.writeText "agenix-rules.json" (builtins.toJSON config.flake.lib.agenixRules);
-          parked-codex = evalOnly "parked-codex" parkedCodex;
           caddy = (output den.hosts.x86_64-linux.nixmachine).config.services.caddy.package;
         }
       );
