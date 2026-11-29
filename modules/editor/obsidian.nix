@@ -31,8 +31,11 @@
       programs.obsidian = {
         enable = true;
         cli.enable = true;
-        vaults.Research.target = "Documents/Obsidian/Research";
-        defaultSettings.app.settingsPopoutWindow = false;
+        vaults.Research.target = "Obsidian/Research";
+        defaultSettings.app = {
+          settingsPopoutWindow = false;
+          attachmentFolderPath = "Assets";
+        };
         defaultSettings.communityPlugins = with pkgs; [
           obsidian-tasks-plugin
           obsidian-git
