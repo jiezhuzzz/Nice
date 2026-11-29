@@ -1,0 +1,53 @@
+name: Update Obsidian plugins
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: Bump each plugin to its latest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ runner.temp }}/body.md
+        run: |
+          : >"$BODY"
+          for file in pkgs/*/package.nix; do
+            grep -q manifestId "$file" || continue
+            pkg=$(basename "$(dirname "$file")")
+            repo=$(grep -oP 'github\.com/\K[^/]+/[^/]+(?=/releases/download/)' "$file")
+            old=$(nix eval --raw ".#$pkg.version")
+            # Obsidian's community plugin registry requires a release's tag to
+            # equal the version in its manifest.json.
+            new=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+            [ "$new" != "$old" ] || continue
+
+            sed -i -e "s|version = \"$old\";|version = \"$new\";|" -e 's|hash = "[^"]*";|hash = "";|' "$file"
+            out=$(nix build ".#$pkg" --no-link 2>&1) || true
+            hash=$(grep -oP 'got:\s+\Ksha256-\S+' <<<"$out")
+            sed -i "s|hash = \"\";|hash = \"$hash\";|" "$file"
+            nix build ".#$pkg" --no-link
+
+            echo "- \`$pkg\`: $old → $new ([release](https://github.com/$repo/releases/tag/$new))" >>"$BODY"
+          done
+
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          branch: update/obsidian-plugins
+          add-paths: pkgs/*/package.nix
+          commit-message: "chore(obsidian): update plugins"
+          title: "chore(obsidian): update plugins"
+          body-path: ${{ runner.temp }}/body.md
+          delete-branch: true
