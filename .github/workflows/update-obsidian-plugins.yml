@@ -34,10 +34,18 @@ jobs:
             new=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
             [ "$new" != "$old" ] || continue
 
-            sed -i -e "s|version = \"$old\";|version = \"$new\";|" -e 's|hash = "[^"]*";|hash = "";|' "$file"
-            out=$(nix build ".#$pkg" --no-link 2>&1) || true
-            hash=$(grep -oP 'got:\s+\Ksha256-\S+' <<<"$out")
-            sed -i "s|hash = \"\";|hash = \"$hash\";|" "$file"
+            sed -i "s|version = \"$old\";|version = \"$new\";|" "$file"
+            if grep -q 'hashes = {' "$file"; then
+              grep -oP '^\s*"\K[^"]+(?=" = "sha256-)' "$file" | while read -r asset; do
+                hash=$(nix store prefetch-file --json "https://github.com/$repo/releases/download/$new/$asset" | jq -r .hash)
+                sed -i "s|\"$asset\" = \"[^\"]*\";|\"$asset\" = \"$hash\";|" "$file"
+              done
+            else
+              sed -i 's|hash = "[^"]*";|hash = "";|' "$file"
+              out=$(nix build ".#$pkg" --no-link 2>&1) || true
+              hash=$(grep -oP 'got:\s+\Ksha256-\S+' <<<"$out")
+              sed -i "s|hash = \"\";|hash = \"$hash\";|" "$file"
+            fi
             nix build ".#$pkg" --no-link
 
             echo "- \`$pkg\`: $old → $new ([release](https://github.com/$repo/releases/tag/$new))" >>"$BODY"
