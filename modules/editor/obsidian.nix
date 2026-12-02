@@ -62,6 +62,21 @@
           }
         ];
         defaultSettings.themes = [pkgs.obsidian-minimal];
+        # Listing a command here replaces its default hotkeys.
+        defaultSettings.hotkeys = {
+          "app:go-back" = [
+            {
+              modifiers = ["Mod"];
+              key = "[";
+            }
+          ];
+          "app:go-forward" = [
+            {
+              modifiers = ["Mod"];
+              key = "]";
+            }
+          ];
+        };
         defaultSettings.corePlugins = [
           "backlink"
           "bases"
