@@ -1,12 +1,16 @@
 {nice, ...}: {
   den.aspects.desktop.noctalia.shell.homeManager = {pkgs, ...}: {
+    # noctalia sets the desktop's color-scheme with `gsettings` or `dconf`,
+    # whichever it finds, and a systemd unit's PATH promises neither.
+    nice.noctalia.extraPackages = [pkgs.dconf];
+
+    # noctalia sends READY=1, but home-manager's unit, unlike upstream's, does
+    # not wait for it.
+    systemd.user.services.noctalia.Service.Type = "notify";
+
     programs.noctalia = {
       enable = true;
       systemd.enable = true;
-
-      # noctalia sets the desktop's color-scheme with `gsettings` or `dconf`,
-      # whichever it finds, and a systemd unit's PATH promises neither.
-      extraPackages = [pkgs.dconf];
 
       # The settings GUI writes its overrides to a separate settings.toml, so a
       # read-only store symlink for this base config is fine.

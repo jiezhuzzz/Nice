@@ -8,12 +8,9 @@
       fi
     '';
 in {
-  # Do not import upstream's homeManagerModules.default: it hardcodes
-  # ~/.pi/agent/themes and rewrites settings.json, fighting the read-only store
-  # symlink.
   flake-file.inputs.pi-catppuccin = {
     url = "github:otahontas/pi-coding-agent-catppuccin";
-    inputs.nixpkgs.follows = "nixpkgs";
+    flake = false;
   };
 
   den.aspects.pi.homeManager = {
@@ -25,7 +22,6 @@ in {
   }: let
     inherit (config.nice) theme;
     llmAgents = inputs'.llm-agents.packages;
-    piThemes = "${inputs'.pi-catppuccin.packages.default}/share/pi/themes";
     sessionDir = "${config.xdg.stateHome}/pi/sessions";
     cleanup = sessionCleanup pkgs;
 
@@ -107,7 +103,7 @@ in {
 
         extensions = ["${./rewind-aborted-prompt.ts}"];
         skills = ["${inputs.superpowers}/skills/systematic-debugging"];
-        themes = [piThemes];
+        themes = lib.mapAttrsToList (_: variant: "${inputs.pi-catppuccin}/${variant.slug}.json") theme.variants;
         # Light first; pi switches between the two with the terminal.
         theme = "${theme.variants.light.slug}/${theme.variants.dark.slug}";
       };

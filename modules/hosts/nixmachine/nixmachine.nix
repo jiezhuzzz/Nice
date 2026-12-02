@@ -50,7 +50,6 @@
     provides.to-users = {
       includes = with den.aspects; [
         gaming
-        hermes
         rclone
       ];
 

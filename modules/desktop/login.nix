@@ -1,24 +1,15 @@
-{inputs, ...}: {
-  # `follows` keeps one nixpkgs flake-wide, so upstream's binary cache can never
-  # serve this build; it builds locally.
-  flake-file.inputs.noctalia-greeter = {
-    url = "github:noctalia-dev/noctalia-greeter";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-
+{
   den.aspects.desktop.login.nixos = {config, ...}: {
-    # The upstream module owns the greetd plumbing, so this module must NOT
+    # The nixpkgs module owns the greetd plumbing, so this module must NOT
     # configure `services.greetd` by hand.
-    imports = [inputs.noctalia-greeter.nixosModules.default];
-
     services.displayManager.noctalia-greeter = {
       enable = true;
 
-      greeter-args = "--session niri";
+      extraArgs = ["--session" "niri"];
 
-      # A one-time seed copied to /var/lib/noctalia-greeter/greeter.toml only if
-      # absent; later edits do not propagate unless that file is removed.
-      # Wallpaper and palette are omitted because noctalia's "Sync Now" owns them.
+      # Linked over /var/lib/noctalia-greeter/greeter.toml on every boot,
+      # replacing whatever is there. Wallpaper and palette are omitted because
+      # noctalia's "Sync Now" owns them.
       settings = {
         cursor = {
           theme = config.nice.theme.cursor.name;
