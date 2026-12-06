@@ -40,10 +40,9 @@ fn cpu(host: libc::mach_port_t) -> Option<Ticks> {
     }
     // SAFETY: the kernel filled the struct on success.
     let ticks = unsafe { info.assume_init() }.cpu_ticks.map(u64::from);
-    let total = ticks.iter().sum();
     Some(Ticks {
-        busy: total - ticks[libc::CPU_STATE_IDLE as usize],
-        total,
+        idle: ticks[libc::CPU_STATE_IDLE as usize],
+        total: ticks.iter().sum(),
     })
 }
 

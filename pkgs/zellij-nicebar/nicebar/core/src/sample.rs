@@ -1,20 +1,20 @@
 use std::fmt;
 use std::str::FromStr;
 
-/// Cumulative busy and total time. The helper reports raw counters and the
+/// Cumulative idle and total time. The helper reports raw counters and the
 /// plugin diffs consecutive readings, so the helper never has to sleep between
 /// two samples itself.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Ticks {
-    pub busy: u64,
+    pub idle: u64,
     pub total: u64,
 }
 
 impl Ticks {
     pub fn usage_since(self, earlier: Ticks) -> Option<f64> {
         let total = self.total.checked_sub(earlier.total).filter(|&t| t > 0)?;
-        let busy = self.busy.checked_sub(earlier.busy)?;
-        Some((busy as f64 / total as f64 * 100.0).min(100.0))
+        let idle = self.idle.checked_sub(earlier.idle)?;
+        Some(total.saturating_sub(idle) as f64 / total as f64 * 100.0)
     }
 }
 
@@ -24,8 +24,8 @@ pub enum Gpu {
     Ticks(Ticks),
 }
 
-/// One line of `nicebar-stats` output, e.g. `cpu=812/9204 mem=63.2 gpu=12.0`
-/// or `cpu=812/9204 mem=63.2 gpu=310/2400`.
+/// One line of `nicebar-stats` output, e.g. `cpu=8392/9204 mem=63.2 gpu=12.0`
+/// or `cpu=8392/9204 mem=63.2 gpu=2090/2400`.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Sample {
     pub cpu: Option<Ticks>,
@@ -36,15 +36,15 @@ pub struct Sample {
 impl fmt::Display for Sample {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let mut fields = Vec::with_capacity(3);
-        if let Some(Ticks { busy, total }) = self.cpu {
-            fields.push(format!("cpu={busy}/{total}"));
+        if let Some(Ticks { idle, total }) = self.cpu {
+            fields.push(format!("cpu={idle}/{total}"));
         }
         if let Some(mem) = self.mem {
             fields.push(format!("mem={mem:.1}"));
         }
         match self.gpu {
             Some(Gpu::Percent(gpu)) => fields.push(format!("gpu={gpu:.1}")),
-            Some(Gpu::Ticks(Ticks { busy, total })) => fields.push(format!("gpu={busy}/{total}")),
+            Some(Gpu::Ticks(Ticks { idle, total })) => fields.push(format!("gpu={idle}/{total}")),
             None => {}
         }
         f.write_str(&fields.join(" "))
@@ -71,9 +71,9 @@ impl FromStr for Sample {
             let malformed = || ParseSampleError(field.to_owned());
             let (key, value) = field.split_once('=').ok_or_else(malformed)?;
             let ticks = || {
-                let (busy, total) = value.split_once('/').ok_or_else(malformed)?;
+                let (idle, total) = value.split_once('/').ok_or_else(malformed)?;
                 Ok(Ticks {
-                    busy: busy.parse().map_err(|_| malformed())?,
+                    idle: idle.parse().map_err(|_| malformed())?,
                     total: total.parse().map_err(|_| malformed())?,
                 })
             };
@@ -143,4 +143,51 @@ pub fn mean(values: impl IntoIterator<Item = f64>) -> Option<f64> {
         .into_iter()
         .fold((0.0, 0u32), |(sum, count), value| (sum + value, count + 1));
     (count > 0).then(|| sum / f64::from(count))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn busy_is_the_share_of_elapsed_time_not_spent_idle() {
+        let earlier = Ticks {
+            idle: 44_789_290,
+            total: 16_263_656,
+        };
+        let now = Ticks {
+            idle: 44_790_040,
+            total: 16_264_656,
+        };
+        assert_eq!(now.usage_since(earlier), Some(25.0));
+    }
+
+    #[test]
+    fn idle_outrunning_the_clock_reads_as_zero() {
+        let earlier = Ticks {
+            idle: 1_000,
+            total: 1_000,
+        };
+        let now = Ticks {
+            idle: 9_000,
+            total: 2_000,
+        };
+        assert_eq!(now.usage_since(earlier), Some(0.0));
+    }
+
+    #[test]
+    fn ticks_round_trip_through_the_wire_format() {
+        let sample = Sample {
+            cpu: Some(Ticks {
+                idle: 8392,
+                total: 9204,
+            }),
+            mem: Some(63.2),
+            gpu: Some(Gpu::Ticks(Ticks {
+                idle: 2090,
+                total: 2400,
+            })),
+        };
+        assert_eq!(sample.to_string().parse(), Ok(sample));
+    }
 }

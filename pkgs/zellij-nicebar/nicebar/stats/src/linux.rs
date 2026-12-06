@@ -26,11 +26,9 @@ fn parse_cpu(stat: &str) -> Option<Ticks> {
         .map(str::parse)
         .collect::<Result<_, _>>()
         .ok()?;
-    let total = ticks.iter().sum();
-    let idle = ticks.get(3)? + ticks.get(4).unwrap_or(&0);
     Some(Ticks {
-        busy: total - idle,
-        total,
+        idle: ticks.get(3)? + ticks.get(4).unwrap_or(&0),
+        total: ticks.iter().sum(),
     })
 }
 
@@ -95,6 +93,8 @@ fn drm() -> impl Iterator<Item = f64> {
 
 /// xe's engine counters are perf events, which need CAP_PERFMON, so the time
 /// its render GTs spend out of the C6 power state stands in for busy time.
+/// Residency keeps accruing through suspend, which CLOCK_MONOTONIC skips, so
+/// the two counters are only comparable as differences between readings.
 fn xe() -> Option<Ticks> {
     let idle_ms: Vec<u64> = cards()
         .flat_map(|device| subdirs(device, "tile"))
@@ -114,10 +114,9 @@ fn xe() -> Option<Ticks> {
     if idle_ms.is_empty() {
         return None;
     }
-    let total = monotonic_ms()? * idle_ms.len() as u64;
     Some(Ticks {
-        busy: total.saturating_sub(idle_ms.iter().sum()),
-        total,
+        idle: idle_ms.iter().sum(),
+        total: monotonic_ms()? * idle_ms.len() as u64,
     })
 }
 
