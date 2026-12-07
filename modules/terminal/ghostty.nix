@@ -6,6 +6,13 @@
     ...
   }: let
     inherit (config.nice.theme) variants;
+
+    # HACK: zellij misses the resize that tiles a fresh Ghostty window and stays
+    # at its launch size until the next SIGWINCH makes it re-read the tty.
+    launchZellij = pkgs.writeShellScript "ghostty-zellij" ''
+      (sleep 1; kill -WINCH $$) >/dev/null 2>&1 &
+      exec ${lib.getExe config.programs.zellij.package}
+    '';
   in {
     xdg.configFile = lib.concatMapAttrs (_: variant: {"ghostty/themes/${variant.slug}".source = "${config.catppuccin.sources.ghostty}/${variant.slug}.conf";}) variants;
 
@@ -41,7 +48,7 @@
               "super+n=new_window"
               "super+q=quit"
             ];
-          command = lib.getExe config.programs.zellij.package;
+          command = "${launchZellij}";
           # `detect` keys off the command basename, so launching zellij would
           # skip injection into the fish panes it spawns.
           shell-integration = "fish";
