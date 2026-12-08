@@ -70,7 +70,6 @@
       inputs = {
         flake-parts.follows = "flake-parts";
         nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
       };
     };
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
