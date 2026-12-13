@@ -39,8 +39,8 @@
       };
       taps = builtins.attrNames config.nix-homebrew.taps;
       casks = [
-        "balenaetcher"
         "betterdisplay"
+        "etcher"
         "figma"
         "helium-browser"
         "iina"
