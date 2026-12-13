@@ -5,11 +5,6 @@
       flake = false;
     };
 
-    claude-plugins-community = {
-      url = "github:anthropics/claude-plugins-community";
-      flake = false;
-    };
-
     caveman = {
       url = "github:JuliusBrussee/caveman";
       flake = false;
@@ -40,7 +35,6 @@
       claude-code-setup = "${officialPlugins}/claude-code-setup";
       code-simplifier = "${officialPlugins}/code-simplifier";
       feature-dev = "${officialPlugins}/feature-dev";
-      eli5 = "${inputs.claude-plugins-community}/eli5";
       inherit (inputs) caveman ponytail;
     };
 

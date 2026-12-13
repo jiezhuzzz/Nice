@@ -3,7 +3,14 @@
   lib,
   nice,
   ...
-}: {
+}: let
+  # llm-agents' cache. It serves a build only while llm-agents' locked nixpkgs
+  # yields the same derivation as ours, since llm-agents follows our nixpkgs.
+  numtideCache = {
+    extra-substituters = ["https://cache.numtide.com"];
+    extra-trusted-public-keys = ["niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="];
+  };
+in {
   den.systems = ["x86_64-linux" "aarch64-darwin"];
 
   den.default = {
@@ -12,14 +19,7 @@
 
       time.timeZone = lib.mkDefault nice.facts.location.timeZone;
 
-      nix.settings = {
-        experimental-features = ["nix-command" "flakes"];
-        # llm-agents' cache. It serves a build only while llm-agents' locked
-        # nixpkgs yields the same derivation as ours, since llm-agents follows
-        # our nixpkgs.
-        extra-substituters = ["https://cache.numtide.com"];
-        extra-trusted-public-keys = ["niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="];
-      };
+      nix.settings = {experimental-features = ["nix-command" "flakes"];} // numtideCache;
 
       programs.nix-ld.enable = true;
 
@@ -34,7 +34,17 @@
       ];
     };
 
-    darwin.system.stateVersion = lib.mkDefault 6;
+    darwin = {
+      system.stateVersion = lib.mkDefault 6;
+
+      # Determinate Nix owns /etc/nix/nix.conf and leaves nix.settings unused
+      # (nix.enable = false); its daemon reads extra settings only from here.
+      environment.etc."nix/nix.custom.conf".text =
+        lib.generators.toKeyValue {
+          mkKeyValue = lib.generators.mkKeyValueDefault {mkValueString = lib.concatStringsSep " ";} " = ";
+        }
+        numtideCache;
+    };
 
     os.home-manager = {
       useGlobalPkgs = true;

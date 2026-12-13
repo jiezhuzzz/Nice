@@ -22,10 +22,6 @@
       url = "github:JuliusBrussee/caveman";
       flake = false;
     };
-    claude-plugins-community = {
-      url = "github:anthropics/claude-plugins-community";
-      flake = false;
-    };
     claude-plugins-official = {
       url = "github:anthropics/claude-plugins-official";
       flake = false;
