@@ -22,6 +22,7 @@
       bottom
       ripgrep
       claude-code
+      codex
       pi
       go
       uv
