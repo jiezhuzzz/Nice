@@ -24,6 +24,11 @@
       url = "github:obra/superpowers";
       flake = false;
     };
+
+    taste-skill = {
+      url = "github:Leonxlnx/taste-skill";
+      flake = false;
+    };
   };
 
   den.aspects.claude-code.plugins.homeManager = let
@@ -43,6 +48,7 @@
     # are not installed.
     programs.claude-code.skills = {
       systematic-debugging = "${inputs.superpowers}/skills/systematic-debugging";
+      taste-skill = "${inputs.taste-skill}/skills/taste-skill";
     };
   };
 }
