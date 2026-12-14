@@ -42,7 +42,8 @@
         vaults.Research.target = "Obsidian/Research";
         defaultSettings.app = {
           settingsPopoutWindow = false;
-          attachmentFolderPath = "Assets";
+          attachmentFolderPath = "./";
+          userIgnoreFilters = ["Templates/"];
         };
         defaultSettings.communityPlugins = with pkgs; [
           obsidian-git
@@ -93,7 +94,10 @@
           "properties"
           "switcher"
           "tag-pane"
-          "templates"
+          {
+            name = "templates";
+            settings.folder = "Templates";
+          }
           "word-count"
         ];
         # Obsidian sizes a Bases column with no saved columnSize to its widest
