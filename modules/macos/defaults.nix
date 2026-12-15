@@ -9,7 +9,6 @@
 
         persistent-apps = [
           "/Applications/WeChat.app"
-          "/Applications/Helium.app"
         ];
       };
 
