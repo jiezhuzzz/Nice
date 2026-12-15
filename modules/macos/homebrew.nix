@@ -57,8 +57,16 @@
       masApps = {
         Amphetamine = 937984704;
         Bitwarden = 1352778147;
+        "Immersive Translate" = 6447957425;
+        "LibKey Nomad" = 1588288237;
+        Momentum = 1564329434;
+        "Obsidian Web Clipper" = 6720708363;
         "Pixelmator Pro" = 6746662575;
         Portal = 1436994560;
+        "Privacy Badger" = 6761143693;
+        "Raycast Companion" = 6738274497;
+        Tampermonkey = 6738342400;
+        "uBlock Origin Lite" = 6745342698;
         WeChat = 836500024;
       };
     };
