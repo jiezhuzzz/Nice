@@ -40,6 +40,7 @@
       taps = builtins.attrNames config.nix-homebrew.taps;
       casks = [
         "betterdisplay"
+        "crest-browser"
         "etcher"
         "figma"
         "helium-browser"
