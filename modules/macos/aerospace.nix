@@ -1,5 +1,6 @@
 {lib, ...}: let
   workspaces = ["T" "B" "E" "C" "M"];
+  browsers = ["net.imput.helium" "com.apple.Safari" "com.pauldavis.crest"];
 in {
   den.aspects.macos.aerospace.homeManager = {
     programs.aerospace = {
@@ -15,43 +16,47 @@ in {
         default-root-container-layout = "tiles";
         default-root-container-orientation = "auto";
         on-focused-monitor-changed = ["move-mouse monitor-lazy-center"];
-        on-window-detected = [
-          {
-            "if".app-id = "com.mitchellh.ghostty";
-            run = [
-              "layout tiling"
-              "move-node-to-workspace T"
-            ];
-          }
-          {
-            "if".app-id = "net.imput.helium";
+        on-window-detected =
+          [
+            {
+              "if".app-id = "com.mitchellh.ghostty";
+              run = [
+                "layout tiling"
+                "move-node-to-workspace T"
+              ];
+            }
+          ]
+          ++ map (app-id: {
+            "if".app-id = app-id;
             run = "move-node-to-workspace B";
-          }
-          {
-            "if".app-id = "dev.zed.Zed";
-            run = "move-node-to-workspace E";
-          }
-          {
-            "if".app-id = "com.tencent.xinWeChat";
-            run = [
-              "layout floating"
-              "move-node-to-workspace C"
-            ];
-          }
-          {
-            "if".app-id = "app.portal.ios.v1";
-            run = ["layout floating" "move-node-to-workspace M"];
-          }
-          {
-            "if".app-id = "com.apple.AppStore";
-            run = ["layout floating" "move-node-to-workspace M"];
-          }
-          # aerospace stops at the first match, so this catch-all must stay last.
-          {
-            "if" = "true";
-            run = "layout floating";
-          }
-        ];
+          })
+          browsers
+          ++ [
+            {
+              "if".app-id = "dev.zed.Zed";
+              run = "move-node-to-workspace E";
+            }
+            {
+              "if".app-id = "com.tencent.xinWeChat";
+              run = [
+                "layout floating"
+                "move-node-to-workspace C"
+              ];
+            }
+            {
+              "if".app-id = "app.portal.ios.v1";
+              run = ["layout floating" "move-node-to-workspace M"];
+            }
+            {
+              "if".app-id = "com.apple.AppStore";
+              run = ["layout floating" "move-node-to-workspace M"];
+            }
+            # aerospace stops at the first match, so this catch-all must stay last.
+            {
+              "if" = "true";
+              run = "layout floating";
+            }
+          ];
         gaps = {
           inner = {
             horizontal = 10;
