@@ -20,6 +20,7 @@ in {
       searxng-secret-key = "searxng/secret-key.age";
       vaultwarden-admin-token = "vaultwarden/admin-token.age";
       miniflux-admin-credentials = "miniflux/admin-credentials.age";
+      stirling-pdf-admin = "stirling-pdf/admin.age";
       jie-password-hash = "users/jie-password-hash.age";
     };
 }

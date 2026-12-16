@@ -14,8 +14,9 @@
       enable = true;
       environment = {
         SERVER_PORT = config.nice.web.services.pdf.port;
-        SECURITY_ENABLELOGIN = "false";
+        SECURITY_ENABLELOGIN = "true";
       };
+      environmentFiles = [config.age.secrets.stirling-pdf-admin.path];
     };
 
     # Upstream has no openFirewall option.
