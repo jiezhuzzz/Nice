@@ -40,6 +40,7 @@
         enable = true;
         cli.enable = true;
         vaults.Research.target = "Obsidian/Research";
+        vaults.Tech.target = "Obsidian/Tech";
         defaultSettings.app = {
           settingsPopoutWindow = false;
           attachmentFolderPath = "./";
