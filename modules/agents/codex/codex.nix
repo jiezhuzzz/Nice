@@ -89,7 +89,12 @@
       ];
     };
 
-    xdg.configFile."codex/caveman".source = inputs.caveman;
+    xdg.configFile = {
+      "codex/caveman".source = inputs.caveman;
+      # Caveman's Codex plugin bundles only its voice skills; `programs.codex.skills`
+      # would resolve to `/.config/codex/skills` under preferXdgDirectories.
+      "codex/skills/safe-refactor".source = "${inputs.caveman}/skills/safe-refactor";
+    };
 
     home.activation.codexPlugins = lib.hm.dag.entryAfter ["codexMutableSettings"] ''
       export CODEX_HOME=${lib.escapeShellArg codexHome}
