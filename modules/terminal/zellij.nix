@@ -62,15 +62,16 @@
     xdg.configFile."zellij/plugins/nicebar.wasm".source = pkgs.zellij-nicebar;
 
     # Zed's remote terminal is an ssh login shell too, told apart only by the
-    # ZED_TERM it exports (zed crates/terminal/src/terminal.rs).
+    # ZED_TERM it exports (zed crates/terminal/src/terminal.rs). Not `exec`: a
+    # zellij that fails to start must leave a shell, or every ssh login closes.
     programs.bash.initExtra = lib.mkBefore ''
       if shopt -q login_shell && [[ -n $SSH_TTY && -z $ZELLIJ && -z $ZED_TERM ]]; then
-        exec ${zellij}
+        ${zellij} && exit
       fi
     '';
     programs.fish.interactiveShellInit = lib.mkBefore ''
       if status is-login; and set -q SSH_TTY; and not set -q ZELLIJ; and not set -q ZED_TERM
-          exec ${zellij}
+          ${zellij}; and exit
       end
     '';
 
