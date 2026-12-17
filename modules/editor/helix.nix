@@ -10,6 +10,7 @@
     config,
     inputs',
     lib,
+    pkgs,
     ...
   }: let
     inherit (config.nice) theme;
@@ -27,6 +28,19 @@
             });
           })
         ];
+        # HACK: on exit helix restores the background by re-sending the color
+        # it queried as an explicit OSC 11, which zellij keeps as a per-pane
+        # override after helix quits. Reset with OSC 111 instead. The flake
+        # wraps the Rust build in a runCommand, so the patch has to go in via
+        # rustPlatform.
+        rustPlatform =
+          pkgs.rustPlatform
+          // {
+            buildRustPackage = args:
+              pkgs.rustPlatform.buildRustPackage (lib.extends (_: prev: {
+                patches = prev.patches or [] ++ [./helix-reset-background.patch];
+              }) (lib.toFunction args));
+          };
       };
       defaultEditor = true;
       settings = {

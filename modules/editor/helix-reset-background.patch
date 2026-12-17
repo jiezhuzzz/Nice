@@ -1,0 +1,17 @@
+--- a/helix-tui/src/backend/termina.rs
++++ b/helix-tui/src/backend/termina.rs
+@@ -296,13 +296,7 @@
+         write!(
+             self.terminal,
+             "{}",
+-            match self.original_background_color {
+-                Some(color) => Osc::ChangeDynamicColors(
+-                    osc::DynamicColorNumber::TextBackgroundColor,
+-                    vec![color.into()]
+-                ),
+-                None => Osc::ResetDynamicColor(osc::DynamicColorNumber::TextBackgroundColor),
+-            }
++            Osc::ResetDynamicColor(osc::DynamicColorNumber::TextBackgroundColor)
+         )
+     }
+ 
