@@ -17,7 +17,6 @@ in {
       litellm-provider-keys = "llm/provider-keys.age";
       xuewen-provider-keys = "llm/provider-keys.age";
       media-filer-provider-keys = "llm/provider-keys.age";
-      searxng-secret-key = "searxng/secret-key.age";
       vaultwarden-admin-token = "vaultwarden/admin-token.age";
       miniflux-admin-credentials = "miniflux/admin-credentials.age";
       stirling-pdf-admin = "stirling-pdf/admin.age";
