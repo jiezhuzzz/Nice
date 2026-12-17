@@ -7,8 +7,8 @@
     pkgs,
     ...
   }: let
-    inherit (config.nice.web) ordered services;
-    inherit (nice.facts) domain podman;
+    inherit (config.nice.web) ordered;
+    inherit (nice.facts) domain;
 
     proxyBlock = svc: let
       target = "127.0.0.1:${toString svc.port}";
@@ -33,17 +33,6 @@
           tls {
             dns cloudflare {env.CLOUDFLARE_API_TOKEN}
             resolvers 1.1.1.1
-          }
-
-          # SAFETY: CI job containers on podman's bridge can reach :443
-          # (forgejo/runner.nix). Several blocks below set an SSO header, so a
-          # workflow reaching them would arrive logged in as jie.
-          @off-limits-to-ci {
-            remote_ip ${podman.subnet}
-            not host ${services.git.host}
-          }
-          handle @off-limits-to-ci {
-            abort
           }
 
         ''

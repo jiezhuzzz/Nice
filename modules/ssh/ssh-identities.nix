@@ -13,8 +13,6 @@
   in {
     programs.ssh.settings = {
       "github.com" = forge;
-      # One identity registered on both github.com and the forge.
-      ${nice.facts.forge.host} = forge;
       "tacc 129.114.108.129" = chameleon;
       "10.52.*.*" = chameleon;
       "uc 192.5.87.20" = chameleon;

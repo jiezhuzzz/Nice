@@ -1,4 +1,4 @@
-{nice, ...}: {
+{
   den.aspects.ssh.homeManager = {
     programs.ssh = {
       enable = true;
@@ -18,13 +18,6 @@
       settings."github.com" = {
         HostName = "github.com";
         User = "git";
-      };
-      # Forgejo runs its own SSH server; without the port, the short
-      # `git.jiezhu.me:jie/repo` form would hit :22 and land on nixmachine's shell
-      # account.
-      settings.${nice.facts.forge.host} = {
-        User = "git";
-        Port = nice.facts.forge.sshPort;
       };
       # Only Chameleon forwards the agent: forwarding elsewhere leaves a stale
       # $SSH_AUTH_SOCK when the session drops, which then hangs github auth.
