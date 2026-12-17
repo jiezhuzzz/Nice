@@ -1,5 +1,5 @@
 # Ports held by services without a vhost, so not in nice.web.services: 8080
-# metatube, 4000 litellm, 8100 the runner's cache, 8088+ ad-hoc dsh web apps.
+# metatube, 4000 litellm, 8100 the runner's cache.
 {nice, ...}: {
   den.aspects.homelab.web.nixos = {
     config,
