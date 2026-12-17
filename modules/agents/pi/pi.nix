@@ -89,7 +89,7 @@ in {
         ];
         defaultThinkingLevel = "xhigh";
         quietStartup = true;
-        hideThinkingBlock = false;
+        inherit sessionDir;
         packages = [
           "npm:pi-subagents"
           "npm:pi-web-access"
@@ -116,8 +116,6 @@ in {
         ${(pkgs.formats.toml {}).generate "pi-starship.toml" piStarshipSettings} \
         ${lib.escapeShellArg "${config.programs.pi-coding-agent.configDir}/pi-starship.toml"}
     '';
-
-    home.sessionVariables.PI_CODING_AGENT_SESSION_DIR = sessionDir;
 
     launchd.agents.pi-session-cleanup = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       enable = true;
