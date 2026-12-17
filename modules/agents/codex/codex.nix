@@ -12,13 +12,6 @@
   }: let
     codex = lib.getExe' config.programs.codex.package "codex";
     codexHome = "${config.xdg.configHome}/codex";
-    # Codex has no family alias like Claude Code's `opus`, so this picks the
-    # newest Astra in the catalog bundled with the pinned Codex.
-    bundledModels = lib.importJSON (pkgs.runCommand "codex-bundled-models.json" {} ''
-      HOME=$TMPDIR CODEX_HOME=$TMPDIR ${codex} debug models --bundled > $out
-    '');
-    astraVersions = map lib.head (lib.remove null (map (model: builtins.match "gpt-([0-9.]+)-astra" model.slug) bundledModels.models));
-    latestAstra = "gpt-${lib.last (lib.sort lib.versionOlder astraVersions)}-astra";
     marketplaceName = "nice";
     plugins = {
       ponytail = "${inputs.ponytail}";
@@ -57,7 +50,7 @@
       mutableSettings = true;
       marketplaces.${marketplaceName} = marketplace;
       settings = {
-        model = latestAstra;
+        model = "gpt-6.3-astra";
         model_reasoning_effort = "xhigh";
         approval_policy = "on-request";
         sandbox_mode = "workspace-write";
