@@ -1,7 +1,7 @@
 {
   den.aspects.aliases.homeManager = {
     home.shellAliases = {
-      cp = "rsync -ah --info=progress2";
+      cpv = "rsync -ah --info=progress2";
     };
   };
 }
