@@ -8,17 +8,18 @@ in {
   # Deny rather than rewrite via updatedInput: a rewrite leaves the agent
   # reading output from a command it did not write.
   #
-  # `keywords` must be a superset of what the checks in `text` can match.
+  # `keywords` must be a lowercase superset of what the checks in `text` can
+  # match.
   mkGuardHook = name: keywords: text:
     pkgs.writeShellApplication {
       inherit name;
-      runtimeInputs = [pkgs.jq];
+      runtimeInputs = [pkgs.jq pkgs.gnused pkgs.gawk];
       text =
         ''
           input=$(cat)
 
-          case "$input" in
-            ${lib.concatMapStringsSep " | " (k: "*${lib.escapeShellArg k}*") keywords}) ;;
+          case "''${input,,}" in
+            ${lib.concatMapStringsSep " | " (k: "*${lib.escapeShellArg (lib.toLower k)}*") keywords}) ;;
             *) exit 0 ;;
           esac
 
@@ -31,10 +32,17 @@ in {
         + text;
     };
 
-  # `sep` anchors to command position so a guard does not match its own advice,
-  # such as `uv run python -c ...`.
+  # Guards match `cmd`, which has no heredoc bodies and no separators inside
+  # quotes, so a commit message or grep pattern naming `python` is not read as
+  # a command. `sep` anchors to command position so a guard does not match its
+  # own advice, such as `uv run python -c ...`.
+  #
+  # LC_ALL=C: in a UTF-8 locale gawk's substr indexes from the start of the
+  # line, which makes the normalizer's per-character loop quadratic.
   commandGuardPreamble = ''
-    cmd=$(jq -r '.tool_input.command // ""' <<<"$input")
-    sep='(^|[;&|(])[[:space:]]*'
+    raw=$(jq -r '.tool_input.command // ""' <<<"$input")
+    cmd=$(LC_ALL=C gawk -f ${./_normalize.awk} <<<"$raw")
+    sep=$'(^|[;&|(\n`])[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*(env[[:space:]]+)?([^[:space:];&|()`]*/)?'
+    same=$'[^;&|()\n`]*'
   '';
 }

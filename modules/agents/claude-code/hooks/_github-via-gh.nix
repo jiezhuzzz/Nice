@@ -23,7 +23,7 @@
     url_host() {
       local h=''${1#*://}
       h=''${h%%/*}
-      h=''${h%%[?#]*}
+      h=''${h%%[?#;)&|]*}
       h=''${h#*@}
       h=''${h%%:*}
       printf '%s' "''${h,,}"
@@ -38,7 +38,7 @@
         */*) path=''${path#*/} ;;
         *) path="" ;;
       esac
-      path=''${path%%[?#]*}
+      path=''${path%%[?#;)&|]*}
       path=''${path%/}
       IFS=/ read -r -a seg <<<"$path"
       slug=''${seg[0]-}/''${seg[1]-}
@@ -140,25 +140,32 @@ in {
   keywords = ["github"];
   deny =
     map (host: "WebFetch(domain:${host})") hosts
-    ++ [
-      "Bash(curl *github.com*)"
-      "Bash(curl *githubusercontent.com*)"
-      "Bash(wget *github.com*)"
-      "Bash(wget *githubusercontent.com*)"
-    ];
+    ++ lib.concatMap (tool: map (pattern: "Bash(${tool} ${pattern})") (["*://github.com*"] ++ map (host: "*${host}*") (lib.remove "github.com" hosts))) ["curl" "wget"];
   script = {
     Bash =
       mapper
       + ''
-        scrubbed=''${cmd//[\'\"\`]/ }
-        if [[ "$cmd" =~ $sep(curl|wget|xh|aria2c|http|https|httpie|w3m|lynx)([[:space:]]|$) ]]; then
-          read -ra toks <<<"''${scrubbed//$'\n'/ }"
-          for tok in ''${toks[@]+"''${toks[@]}"}; do
+        while IFS= read -r segment; do
+          read -ra toks <<<"$segment"
+          i=0
+          while [[ ''${toks[i]-} =~ ^[A-Za-z_][A-Za-z0-9_]*= || ''${toks[i]-} == env ]]; do
+            i=$((i + 1))
+          done
+          program=''${toks[i]-}
+          case ''${program##*/} in
+            curl | wget | xh | aria2c | http | https | httpie | w3m | lynx) ;;
+            *) continue ;;
+          esac
+          for tok in "''${toks[@]:i+1}"; do
+            if [[ $tok == "#"* ]]; then
+              break
+            fi
+            [[ ''${tok,,} == *github* ]] || continue
             if github_cli_host "$(url_host "$tok")"; then
               deny "Fetching GitHub with curl/wget is not how this machine reads it: the request is unauthenticated, so private repos 404 and the anonymous rate limit applies, and an HTML page buries the record you actually want. The gh CLI is installed and already logged in. Use this instead: $(gh_for_url "$tok") — 'gh api <endpoint>' reaches anything else in the REST API (--paginate for lists, --jq to filter), and 'gh release download' / 'gh repo clone' pull files down. ${scope} git over https is untouched, so 'git clone https://github.com/...' is fine. Do not work around this with a different downloader."
             fi
           done
-        fi
+        done <<<"''${cmd//[;&|()\`]/$'\n'}"
       '';
 
     WebFetch =
