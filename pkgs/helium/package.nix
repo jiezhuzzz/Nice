@@ -1,5 +1,3 @@
-# Refresh both hashes on a version bump: no host builds arm64 yet, so a stale
-# one goes unnoticed until someone first builds on aarch64.
 {
   lib,
   stdenv,
@@ -66,21 +64,6 @@
 }: let
   version = "0.14.9.1";
 
-  arches = {
-    x86_64-linux = {
-      suffix = "amd64";
-      hash = "sha256-wtH8yz1EHMNWPXN87N5qLn/zQaRiQzXQQvQbywLOpxE=";
-    };
-    aarch64-linux = {
-      suffix = "arm64";
-      hash = "sha256-Fj1KcQ9ZRjtALakIWQjxFAYxXK3QNYj7fJ2GwE+Nq/E=";
-    };
-  };
-
-  arch =
-    arches.${stdenv.hostPlatform.system}
-    or (throw "helium: unsupported system ${stdenv.hostPlatform.system}");
-
   # Chromium dlopens several of these (libva, vulkan, pipewire) by name at
   # runtime, so rpath alone is not enough.
   deps = [
@@ -144,8 +127,8 @@ in
     inherit version;
 
     src = fetchurl {
-      url = "https://github.com/imputnet/helium-linux/releases/download/${version}/helium-bin_${version}-1_${arch.suffix}.deb";
-      inherit (arch) hash;
+      url = "https://github.com/imputnet/helium-linux/releases/download/${version}/helium-bin_${version}-1_amd64.deb";
+      hash = "sha256-wtH8yz1EHMNWPXN87N5qLn/zQaRiQzXQQvQbywLOpxE=";
     };
 
     # The generic ELF hooks would also rewrite Chromium's sandbox helper and
@@ -224,7 +207,7 @@ in
       homepage = "https://helium.computer";
       license = lib.licenses.gpl3Only;
       sourceProvenance = [lib.sourceTypes.binaryNativeCode];
-      platforms = lib.attrNames arches;
+      platforms = ["x86_64-linux"];
       mainProgram = "helium";
     };
   }
