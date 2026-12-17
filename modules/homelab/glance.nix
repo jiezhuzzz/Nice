@@ -17,6 +17,39 @@
           port = config.nice.web.services.glance.port;
         };
 
+        # Glance renders one theme server-side and has no system light/dark
+        # switch, so Latte is applied by CSS below. Both palettes are glance's
+        # own Catppuccin presets (docs/themes.md).
+        theme = {
+          background-color = "240 21 15";
+          contrast-multiplier = 1.2;
+          primary-color = "217 92 83";
+          positive-color = "115 54 76";
+          negative-color = "347 70 65";
+          disable-picker = true;
+        };
+
+        document.head = ''
+          <style>
+            @media (prefers-color-scheme: light) {
+              :root {
+                color-scheme: light;
+                --scheme: 100% -;
+                --bgh: 220;
+                --bgs: 23%;
+                --bgl: 95%;
+                --cm: 1;
+                --color-primary: hsl(220, 91%, 54%);
+                --color-positive: hsl(109, 58%, 40%);
+                --color-negative: hsl(347, 87%, 44%);
+              }
+              :root:not([data-scheme=light]) .flat-icon {
+                filter: none;
+              }
+            }
+          </style>
+        '';
+
         pages = [
           {
             name = "Home";
