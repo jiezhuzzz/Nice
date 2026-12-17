@@ -517,3 +517,150 @@ impl Painter {
         self.rendered
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use super::*;
+    use crate::theme::{Appearance, Themes};
+
+    const ROLES: [&str; 10] = [
+        "text",
+        "muted_text",
+        "faint_text",
+        "ghost_text",
+        "accent",
+        "pill_bg",
+        "warn",
+        "crit",
+        "mode",
+        "mode_locked",
+    ];
+
+    const NAMES: [&str; 8] = [
+        "Tab #1",
+        "editor",
+        "日本語のタブ",
+        "👨\u{200d}👩\u{200d}👧",
+        "❤\u{fe0f}",
+        "e\u{301}",
+        "a tab name far too long to ever fit beside the others",
+        "",
+    ];
+
+    fn themes() -> Themes {
+        let config: BTreeMap<String, String> = ["light", "dark"]
+            .into_iter()
+            .flat_map(|appearance| {
+                ROLES.map(|role| (format!("{appearance}_{role}"), "#112233".to_owned()))
+            })
+            .collect();
+        Themes::from_config(&config).unwrap()
+    }
+
+    fn visible(line: &str) -> String {
+        let mut text = String::new();
+        let mut chars = line.chars();
+        while let Some(c) = chars.next() {
+            if c == '\x1b' {
+                chars.by_ref().find(|&c| c == 'm');
+            } else {
+                text.push(c);
+            }
+        }
+        text
+    }
+
+    fn tabs(count: usize, active: usize, offset: usize) -> Vec<Tab> {
+        (0..count)
+            .map(|position| Tab {
+                position,
+                name: NAMES[(position + offset) % NAMES.len()].to_owned(),
+                active: position == active,
+                fullscreen: position % 3 == 0,
+                sync: position % 4 == 0,
+                floating: position % 5 == 0,
+                remote: (position % 6 == 1).then(|| "nixmachine".to_owned()),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn every_line_fills_exactly_the_given_columns() {
+        let themes = themes();
+        let theme = themes.get(Appearance::Dark, false);
+        let hints = [
+            Hint {
+                keys: "n".to_owned(),
+                action: "new",
+            },
+            Hint {
+                keys: "1-9".to_owned(),
+                action: "go",
+            },
+            Hint {
+                keys: "x".to_owned(),
+                action: "close",
+            },
+        ];
+        let modes = [
+            None,
+            Some(Mode {
+                label: "PANE",
+                hints: &hints,
+                digits_pick_tabs: true,
+                locked: false,
+            }),
+            Some(Mode {
+                label: "LOCKED",
+                hints: &[],
+                digits_pick_tabs: false,
+                locked: true,
+            }),
+        ];
+        let usage = Usage {
+            cpu: Some(7.0),
+            mem: Some(100.0),
+            gpu: Some(63.4),
+        };
+        let hosts = ["nixmini".to_owned(), "nixmachine".to_owned()];
+        for count in [0usize, 1, 2, 5, 12] {
+            for active in [0, count / 2, count.saturating_sub(1)] {
+                for offset in 0..NAMES.len() {
+                    let tabs = tabs(count, active, offset);
+                    for mode in modes {
+                        for session in [None, Some(""), Some("nixmachine")] {
+                            for hosts in [&hosts[..0], &hosts[..]] {
+                                let bar = Bar {
+                                    mode,
+                                    session,
+                                    hosts,
+                                    tabs: &tabs,
+                                    usage,
+                                };
+                                for cols in 0..100 {
+                                    let line = render(&bar, theme, cols).line;
+                                    assert_eq!(
+                                        visible(&line).width(),
+                                        cols,
+                                        "{bar:?} at {cols} columns: {line:?}"
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn clip_never_exceeds_its_width() {
+        assert_eq!(clip("日本語", 3), "日");
+        assert_eq!(clip("日本語", 1), "");
+        assert_eq!(clip("abc", 5), "abc");
+        assert_eq!(ellipsize("editor", 4), "edi…");
+        assert_eq!(ellipsize("editor", 6), "editor");
+    }
+}

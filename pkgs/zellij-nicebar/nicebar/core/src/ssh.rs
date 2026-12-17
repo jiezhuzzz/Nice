@@ -33,9 +33,88 @@ fn host(destination: &str) -> &str {
     let host = authority
         .rsplit_once('@')
         .map_or(authority, |(_, host)| host);
-    if uri {
-        host.split(':').next().unwrap_or(host)
-    } else {
-        host
+    match (uri, host.strip_prefix('[')) {
+        (false, _) => host,
+        (true, Some(literal)) => literal
+            .split_once(']')
+            .map_or(literal, |(address, _)| address),
+        (true, None) => host.split_once(':').map_or(host, |(name, _)| name),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn destination_of(command: &[&str]) -> Option<String> {
+        let command: Vec<String> = command.iter().map(|arg| (*arg).to_owned()).collect();
+        destination(&command).map(str::to_owned)
+    }
+
+    #[test]
+    fn the_first_operand_is_the_destination() {
+        assert_eq!(
+            destination_of(&["ssh", "nixmini"]).as_deref(),
+            Some("nixmini")
+        );
+        assert_eq!(
+            destination_of(&["ssh", "nixmini", "uptime"]).as_deref(),
+            Some("nixmini")
+        );
+        assert_eq!(
+            destination_of(&["/usr/bin/ssh", "-t", "jie@nixmini"]).as_deref(),
+            Some("nixmini")
+        );
+        assert_eq!(
+            destination_of(&["ssh", "--", "nixmini"]).as_deref(),
+            Some("nixmini")
+        );
+    }
+
+    #[test]
+    fn option_values_are_not_destinations() {
+        assert_eq!(
+            destination_of(&["ssh", "-p", "22", "nixmini"]).as_deref(),
+            Some("nixmini")
+        );
+        assert_eq!(
+            destination_of(&["ssh", "-vp", "22", "nixmini"]).as_deref(),
+            Some("nixmini")
+        );
+        assert_eq!(
+            destination_of(&["ssh", "-p22", "nixmini"]).as_deref(),
+            Some("nixmini")
+        );
+        assert_eq!(
+            destination_of(&["ssh", "-pv", "nixmini"]).as_deref(),
+            Some("nixmini")
+        );
+        assert_eq!(
+            destination_of(&["ssh", "-o", "User=jie", "-J", "jump", "nixmini"]).as_deref(),
+            Some("nixmini")
+        );
+    }
+
+    #[test]
+    fn uris_lose_their_user_and_port() {
+        assert_eq!(
+            destination_of(&["ssh", "ssh://jie@nixmini:2222"]).as_deref(),
+            Some("nixmini")
+        );
+        assert_eq!(
+            destination_of(&["ssh", "ssh://jie@[::1]:2222"]).as_deref(),
+            Some("::1")
+        );
+        assert_eq!(
+            destination_of(&["ssh", "ssh://[fe80::1]"]).as_deref(),
+            Some("fe80::1")
+        );
+    }
+
+    #[test]
+    fn other_commands_and_bare_ssh_have_no_destination() {
+        assert_eq!(destination_of(&["mosh", "nixmini"]), None);
+        assert_eq!(destination_of(&["ssh", "-p", "22"]), None);
+        assert_eq!(destination_of(&[]), None);
     }
 }

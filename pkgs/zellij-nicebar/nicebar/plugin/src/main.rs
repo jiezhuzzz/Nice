@@ -12,6 +12,7 @@ mod remote;
 
 const POLL_SECONDS: f64 = 2.0;
 const PRIMING_SECONDS: f64 = 0.5;
+const STALL_SECONDS: f64 = 6.0;
 
 /// Zellij (≥ 0.46) runs one shared instance for every pane of this plugin in a
 /// session, so each event is decoded once rather than once per tab. Each pane
@@ -32,7 +33,8 @@ struct Nicebar {
     views: BTreeMap<ClientId, View>,
     meter: Meter,
     remotes: Remotes,
-    polling: bool,
+    ticking: bool,
+    helper_running_for: Option<f64>,
 }
 
 struct BarSlot {
@@ -163,13 +165,25 @@ impl ZellijSharedPlugin for Nicebar {
                 RenderResponse::Nothing
             }
             Event::RunCommandResult(exit_code, stdout, stderr, _) => {
+                self.helper_running_for = None;
                 self.record_sample(exit_code, &stdout, &stderr);
                 RenderResponse::All
             }
-            Event::Timer(_) => {
-                self.polling = false;
-                self.resume_polling();
-                RenderResponse::Nothing
+            Event::Timer(elapsed) => {
+                self.ticking = false;
+                let stalled = self.helper_running_for.as_mut().is_some_and(|running_for| {
+                    *running_for += elapsed;
+                    *running_for >= STALL_SECONDS
+                });
+                if stalled {
+                    self.meter.clear();
+                }
+                self.poll(false);
+                if stalled {
+                    RenderResponse::All
+                } else {
+                    RenderResponse::Nothing
+                }
             }
             _ => RenderResponse::Nothing,
         }
@@ -184,7 +198,9 @@ impl ZellijSharedPlugin for Nicebar {
             (_, Err(error)) => return notice(&error.to_string(), cols),
             (_, Ok(themes)) => themes,
         };
-        let view = self.views.entry(client_id).or_default();
+        let Some(view) = self.views.get_mut(&client_id) else {
+            return;
+        };
         let tabs: Vec<Tab> = view
             .tabs
             .iter()
@@ -212,6 +228,9 @@ impl ZellijSharedPlugin for Nicebar {
 }
 
 impl Nicebar {
+    /// Zellij still delivers events addressed to a client after it disconnects
+    /// and does not reuse its id, so a view recreated then would never be
+    /// removed and would keep sampling going for a detached session.
     fn update_views(
         &mut self,
         client_id: Option<ClientId>,
@@ -219,7 +238,9 @@ impl Nicebar {
     ) -> RenderResponse {
         let response = match client_id {
             Some(client_id) => {
-                apply(self.views.entry(client_id).or_default());
+                if let Some(view) = self.views.get_mut(&client_id) {
+                    apply(view);
+                }
                 RenderResponse::Client(client_id)
             }
             None => {
@@ -231,23 +252,37 @@ impl Nicebar {
         response
     }
 
-    /// Each sample is scheduled only after the previous one reports, so a slow
-    /// helper can never pile up processes.
     fn resume_polling(&mut self) {
-        if self.polling || self.permission != Some(PermissionStatus::Granted) {
+        if !self.ticking {
+            self.poll(true);
+        }
+    }
+
+    /// One timer is pending while sampling, and the helper is run again only
+    /// after its previous run reports, so a slow or hung helper never piles up
+    /// processes; a hung one only has its last reading dropped.
+    fn poll(&mut self, starting: bool) {
+        if self.permission != Some(PermissionStatus::Granted) {
             return;
         }
         let command = self
             .bars
             .values()
             .find_map(|bar| bar.stats_command.as_deref());
-        match command {
-            Some(command) if !self.views.is_empty() => {
-                run_command(&[command], BTreeMap::new());
-                self.polling = true;
-            }
-            _ => self.meter.clear(),
+        let Some(command) = command.filter(|_| !self.views.is_empty()) else {
+            self.meter.clear();
+            return;
+        };
+        if self.helper_running_for.is_none() {
+            run_command(&[command], BTreeMap::new());
+            self.helper_running_for = Some(0.0);
         }
+        set_timeout(if starting || self.meter.is_priming() {
+            PRIMING_SECONDS
+        } else {
+            POLL_SECONDS
+        });
+        self.ticking = true;
     }
 
     fn record_sample(&mut self, exit_code: Option<i32>, stdout: &[u8], stderr: &[u8]) {
@@ -267,11 +302,6 @@ impl Nicebar {
                 self.meter.clear();
             }
         }
-        set_timeout(if self.meter.is_priming() {
-            PRIMING_SECONDS
-        } else {
-            POLL_SECONDS
-        });
     }
 }
 

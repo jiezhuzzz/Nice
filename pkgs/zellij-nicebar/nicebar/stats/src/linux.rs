@@ -1,8 +1,13 @@
 use std::fs;
-use std::path::PathBuf;
-use std::process::Command;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::thread;
+use std::time::{Duration, Instant};
 
 use nicebar_core::sample::{Gpu, Sample, Ticks, mean};
+
+const NVIDIA_SMI_LIMIT: Duration = Duration::from_secs(1);
+const CHILD_POLL: Duration = Duration::from_millis(10);
 
 pub fn sample() -> Sample {
     Sample {
@@ -134,22 +139,110 @@ fn monotonic_ms() -> Option<u64> {
     Some(secs * 1000 + nanos / 1_000_000)
 }
 
-/// NVIDIA has no sysfs counter; its tool is used when the driver installed it.
+/// NVIDIA has no sysfs counter; its tool is used when the driver is loaded. A
+/// wedged GPU can hang the tool, which would stall every later sample.
 fn nvidia() -> Vec<f64> {
-    let output = Command::new("nvidia-smi")
-        .args([
-            "--query-gpu=utilization.gpu",
-            "--format=csv,noheader,nounits",
-        ])
-        .output();
-    let Ok(output) = output else {
-        return Vec::new();
-    };
-    if !output.status.success() {
+    if !Path::new("/proc/driver/nvidia/version").exists() {
         return Vec::new();
     }
-    String::from_utf8_lossy(&output.stdout)
+    let mut command = Command::new("nvidia-smi");
+    command.args([
+        "--query-gpu=utilization.gpu",
+        "--format=csv,noheader,nounits",
+    ]);
+    let Some(stdout) = output_within(&mut command, NVIDIA_SMI_LIMIT) else {
+        return Vec::new();
+    };
+    String::from_utf8_lossy(&stdout)
         .lines()
         .filter_map(|line| line.trim().parse().ok())
         .collect()
+}
+
+/// A child stuck in the kernel outlives SIGKILL, so it is killed but never
+/// waited for. Output is read only after exit, so it must fit a pipe's buffer.
+fn output_within(command: &mut Command, limit: Duration) -> Option<Vec<u8>> {
+    let mut child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let deadline = Instant::now() + limit;
+    while child.try_wait().ok()?.is_none() {
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            return None;
+        }
+        thread::sleep(CHILD_POLL);
+    }
+    let output = child.wait_with_output().ok()?;
+    output.status.success().then_some(output.stdout)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cpu_idle_counts_iowait_and_total_stops_before_guest_time() {
+        let stat = "cpu  100 20 30 400 50 6 7 8 9 10\ncpu0 1 2 3 4 5 6 7 8 9 10\n";
+        assert_eq!(
+            parse_cpu(stat),
+            Some(Ticks {
+                idle: 450,
+                total: 621,
+            })
+        );
+    }
+
+    #[test]
+    fn cpu_without_an_idle_column_or_aggregate_line_is_unknown() {
+        assert_eq!(parse_cpu("cpu  1 2 3\n"), None);
+        assert_eq!(parse_cpu("cpu0 1 2 3 4\n"), None);
+        assert_eq!(parse_cpu("cpu  1 2 x 4\n"), None);
+        assert_eq!(parse_cpu(""), None);
+    }
+
+    #[test]
+    fn memory_is_the_share_not_available() {
+        let meminfo =
+            "MemTotal:        1000 kB\nMemFree:          100 kB\nMemAvailable:     250 kB\n";
+        assert_eq!(parse_memory(meminfo), Some(75.0));
+    }
+
+    #[test]
+    fn memory_without_available_is_unknown() {
+        assert_eq!(
+            parse_memory("MemTotal:        1000 kB\nMemFree:          100 kB\n"),
+            None
+        );
+        assert_eq!(
+            parse_memory("MemTotal:        1000\nMemAvailable:     250 kB\n"),
+            None
+        );
+    }
+
+    #[test]
+    fn output_within_returns_a_prompt_childs_stdout() {
+        let mut command = Command::new("echo");
+        command.arg("12");
+        assert_eq!(
+            output_within(&mut command, Duration::from_secs(5)),
+            Some(b"12\n".to_vec())
+        );
+    }
+
+    #[test]
+    fn output_within_gives_up_on_a_failed_or_hung_child() {
+        assert_eq!(
+            output_within(&mut Command::new("false"), Duration::from_secs(5)),
+            None
+        );
+        let started = Instant::now();
+        let mut command = Command::new("sleep");
+        command.arg("30");
+        assert_eq!(output_within(&mut command, Duration::from_millis(50)), None);
+        assert!(started.elapsed() < Duration::from_secs(5));
+    }
 }

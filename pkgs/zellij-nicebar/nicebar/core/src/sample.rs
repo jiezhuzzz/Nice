@@ -106,18 +106,24 @@ pub struct Meter {
 }
 
 impl Meter {
+    /// A counter can run backwards between readings (Linux iowait, a wrapped
+    /// 32-bit macOS tick count), which leaves that interval unmeasurable, so
+    /// the previous usage stands in for it.
     pub fn record(&mut self, sample: Sample) {
-        let since = |now: Option<Ticks>, before: Option<Ticks>| {
-            now.zip(before)
-                .and_then(|(now, before)| now.usage_since(before))
+        let since = |now: Option<Ticks>, before: Option<Ticks>, previous: Option<f64>| {
+            let (now, before) = now.zip(before)?;
+            now.usage_since(before).or(previous)
         };
         let (gpu, gpu_ticks) = match sample.gpu {
             Some(Gpu::Percent(percent)) => (Some(percent), None),
-            Some(Gpu::Ticks(ticks)) => (since(Some(ticks), self.last_gpu), Some(ticks)),
+            Some(Gpu::Ticks(ticks)) => (
+                since(Some(ticks), self.last_gpu, self.usage.gpu),
+                Some(ticks),
+            ),
             None => (None, None),
         };
         self.usage = Usage {
-            cpu: since(sample.cpu, self.last_cpu),
+            cpu: since(sample.cpu, self.last_cpu, self.usage.cpu),
             mem: sample.mem,
             gpu,
         };
@@ -189,5 +195,51 @@ mod tests {
             })),
         };
         assert_eq!(sample.to_string().parse(), Ok(sample));
+    }
+
+    fn ticks(idle: u64, total: u64) -> Option<Ticks> {
+        Some(Ticks { idle, total })
+    }
+
+    fn reading(cpu: Option<Ticks>, gpu: Option<Ticks>) -> Sample {
+        Sample {
+            cpu,
+            mem: None,
+            gpu: gpu.map(Gpu::Ticks),
+        }
+    }
+
+    #[test]
+    fn a_counter_running_backwards_keeps_the_previous_usage() {
+        let mut meter = Meter::default();
+        meter.record(reading(ticks(100, 200), ticks(0, 100)));
+        meter.record(reading(ticks(150, 400), ticks(50, 200)));
+        assert_eq!(meter.usage().cpu, Some(75.0));
+        assert_eq!(meter.usage().gpu, Some(50.0));
+        meter.record(reading(ticks(140, 500), ticks(10, 150)));
+        assert_eq!(meter.usage().cpu, Some(75.0));
+        assert_eq!(meter.usage().gpu, Some(50.0));
+        assert!(!meter.is_priming());
+        meter.record(reading(ticks(190, 600), ticks(60, 250)));
+        assert_eq!(meter.usage().cpu, Some(50.0));
+        assert_eq!(meter.usage().gpu, Some(50.0));
+    }
+
+    #[test]
+    fn a_counter_running_backwards_before_any_usage_is_still_priming() {
+        let mut meter = Meter::default();
+        meter.record(reading(ticks(100, 200), None));
+        meter.record(reading(ticks(90, 100), None));
+        assert_eq!(meter.usage().cpu, None);
+        assert!(meter.is_priming());
+    }
+
+    #[test]
+    fn a_vanished_counter_drops_its_usage() {
+        let mut meter = Meter::default();
+        meter.record(reading(ticks(100, 200), ticks(0, 100)));
+        meter.record(reading(ticks(150, 400), ticks(50, 200)));
+        meter.record(reading(None, None));
+        assert_eq!(meter.usage(), Usage::default());
     }
 }
