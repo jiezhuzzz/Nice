@@ -26,6 +26,8 @@ INSTANCE="$LEASE_NAME-1"
 echo "Floating IP: $FLOATING_IP (CHI@${CHI_SITE^^})"
 echo "Target instance: $INSTANCE"
 
+"$CHI" openstack server show "$INSTANCE" -f value -c id >/dev/null
+
 echo "Checking if floating IP is currently attached..."
 current_server=$("$CHI" openstack floating ip show "$FLOATING_IP" -f json | jq -r '.port_id // empty')
 if [ -n "$current_server" ]; then

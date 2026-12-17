@@ -10,6 +10,7 @@ COUNT="${4:?Missing instance count}"
 # Chameleon Cloud concurrency limit.
 BATCH_SIZE=2
 POLL_INTERVAL=60
+BUILD_TIMEOUT=3600
 
 echo "Fetching reservation ID..."
 reservation_id=$("$CHI" blazar lease-show "$LEASE_NAME" -f json | jq -r '.reservations[] | select(.resource_type=="physical:host") | .id')
@@ -30,12 +31,21 @@ for ((batch_start = 1; batch_start <= COUNT; batch_start += BATCH_SIZE)); do
   echo "=== Batch: $LEASE_NAME-$batch_start to $LEASE_NAME-$batch_end ==="
 
   for ((i = batch_start; i <= batch_end; i++)); do
+    existing=$("$CHI" openstack server list --name "^$LEASE_NAME-$i\$" -f value -c ID | wc -l)
+    if [ "$existing" -gt 1 ]; then
+      echo "ERROR: $existing servers are named $LEASE_NAME-$i; delete the extras first" >&2
+      exit 1
+    elif [ "$existing" -eq 1 ]; then
+      echo "$LEASE_NAME-$i already exists, not creating it again"
+      continue
+    fi
     "$CHI" openstack server create \
       --image "$IMAGE" --flavor baremetal --key-name "$KEYPAIR" \
       --network sharednet1 --hint reservation="$reservation_id" \
       "$LEASE_NAME-$i" -f json | jq '{Name: .name, Status: .status}'
   done
 
+  elapsed=0
   while true; do
     all_active=true
     for ((i = batch_start; i <= batch_end; i++)); do
@@ -50,8 +60,13 @@ for ((batch_start = 1; batch_start <= COUNT; batch_start += BATCH_SIZE)); do
       [ "$srv_status" != "ACTIVE" ] && all_active=false
     done
     $all_active && break
+    if [ $elapsed -ge $BUILD_TIMEOUT ]; then
+      echo "ERROR: batch $batch_start-$batch_end not ACTIVE after ${BUILD_TIMEOUT}s" >&2
+      exit 1
+    fi
     echo "Waiting ${POLL_INTERVAL}s..."
     sleep "$POLL_INTERVAL"
+    elapsed=$((elapsed + POLL_INTERVAL))
   done
   echo "=== Batch $batch_start-$batch_end ACTIVE ==="
   echo ""
