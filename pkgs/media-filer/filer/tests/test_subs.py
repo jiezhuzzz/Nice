@@ -9,8 +9,15 @@ def test_find_subtitles_siblings_and_subfolder(tmp_path):
     (tmp_path / "Subs").mkdir()
     (tmp_path / "Subs" / "French.srt").write_text("s")
     (tmp_path / "sample.srt").write_text("s")
-    found = {p.name for p in subs.find_subtitles(tmp_path)}
+    found = {p.name for p in subs.find_subtitles(tmp_path, "movie")}
     assert found == {"movie.en.srt", "French.srt"}
+
+
+def test_find_subtitles_keeps_title_words(tmp_path):
+    (tmp_path / "Trailer.Park.Boys.S01E01.en.srt").write_text("s")
+    (tmp_path / "Trailer.Park.Boys.S01E01.sample.srt").write_text("s")
+    found = {p.name for p in subs.find_subtitles(tmp_path, "Trailer.Park.Boys.S01.1080p-GRP")}
+    assert found == {"Trailer.Park.Boys.S01E01.en.srt"}
 
 
 def test_language_tail_from_code():

@@ -63,6 +63,17 @@ def test_season_pack_deterministic(root, dl):
     assert (tv / "Severance - S02E02.mkv").exists()
 
 
+def test_title_word_is_not_a_sample_marker(root, dl):
+    src = dl / "Trailer.Park.Boys.S01.1080p.WEB-GRP"
+    _mk(src / "Trailer.Park.Boys.S01E01.1080p.mkv", 8192)
+    _mk(src / "Trailer.Park.Boys.S01E02.1080p.mkv", 8192)
+    _mk(src / "Trailer.Park.Boys.S01E01.sample.mkv", 4096)
+    filer.process_job(_job(dl, src.name), root=root, classify=never_agent)
+    tv = root / "tv" / "Trailer Park Boys" / "Season 01"
+    assert (tv / "Trailer Park Boys - S01E01.mkv").samefile(src / "Trailer.Park.Boys.S01E01.1080p.mkv")
+    assert (tv / "Trailer Park Boys - S01E02.mkv").exists()
+
+
 def test_cjk_uses_agent(root, dl):
     src = dl / "基督山伯爵.2024.1080p.WEB-DL"
     _mk(src / "基督山伯爵.2024.1080p.mkv", 8192)

@@ -1,9 +1,19 @@
 from __future__ import annotations
 
 import functools
+import re
 from dataclasses import dataclass
 
 import guessit
+
+
+def marked_extra(marker: re.Pattern, name: str, release: str) -> bool:
+    """A marker word the release name also carries is part of the title, as in
+    Trailer Park Boys."""
+    def words(s: str) -> set[str]:
+        return {w.lower() for w in marker.findall(s)}
+
+    return bool(words(name) - words(release))
 
 
 @dataclass(frozen=True)

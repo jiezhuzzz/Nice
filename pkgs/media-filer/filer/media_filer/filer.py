@@ -13,7 +13,7 @@ from . import trackers
 log = logging.getLogger("media_filer")
 
 VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".ts", ".m2ts", ".mov", ".wmv"}
-_SAMPLE = re.compile(r"(?i)(^|[\W_])(sample|trailer|extras?)([\W_]|$)")
+_SAMPLE = re.compile(r"(?i)(?<![^\W_])(sample|trailer|extras?)(?![^\W_])")
 MIN_VIDEO_BYTES = 100 * 1024 * 1024
 
 # Adult content lives outside the Jellyfin library.
@@ -28,13 +28,13 @@ class Result:
     reason: str | None = None
 
 
-def _video_files(root: Path) -> list[Path]:
+def _video_files(root: Path, release: str) -> list[Path]:
     candidates = [root] if root.is_file() else sorted(root.rglob("*"))
     out = []
     for p in candidates:
         if not p.is_file() or p.suffix.lower() not in VIDEO_EXTS:
             continue
-        if _SAMPLE.search(p.name):
+        if parse.marked_extra(_SAMPLE, p.name, release):
             continue
         if p.stat().st_size < MIN_VIDEO_BYTES:
             continue
@@ -104,7 +104,7 @@ def process_job(env: dict, *, root: Path = layout.MEDIA_ROOT,
     labels = env.get("TR_TORRENT_LABELS", "")
     tracker = trackers.tracker_for(env.get("TR_TORRENT_TRACKERS", ""))
 
-    files = _video_files(src_root)
+    files = _video_files(src_root, name)
     if not files:
         log.info("unfiled: %s (no video files)", name)
         return [Result("unfiled", str(src_root), None, "no video files")]
@@ -114,7 +114,7 @@ def process_job(env: dict, *, root: Path = layout.MEDIA_ROOT,
         log.info("unfiled: %s (undetermined)", name)
         return [Result("unfiled", str(src_root), None, "undetermined")]
 
-    all_subs = subs.find_subtitles(src_root)
+    all_subs = subs.find_subtitles(src_root, name)
     results: list[Result] = []
     if decision.type == "movie":
         if decision.year is None:

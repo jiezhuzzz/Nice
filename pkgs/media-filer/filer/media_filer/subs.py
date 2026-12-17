@@ -8,16 +8,16 @@ import guessit
 from . import parse
 
 SUB_EXTS = {".srt", ".ass", ".ssa", ".sub", ".vtt", ".idx"}
-_SAMPLE = re.compile(r"(?i)(^|[\W_])(sample|trailer)([\W_]|$)")
+_SAMPLE = re.compile(r"(?i)(?<![^\W_])(sample|trailer)(?![^\W_])")
 _FLAGS = ("forced", "sdh", "cc")
 
 
-def find_subtitles(root: Path) -> list[Path]:
+def find_subtitles(root: Path, release: str) -> list[Path]:
     if root.is_file():
         return [root] if root.suffix.lower() in SUB_EXTS else []
     out = []
     for p in sorted(root.rglob("*")):
-        if p.is_file() and p.suffix.lower() in SUB_EXTS and not _SAMPLE.search(p.name):
+        if p.is_file() and p.suffix.lower() in SUB_EXTS and not parse.marked_extra(_SAMPLE, p.name, release):
             out.append(p)
     return out
 
