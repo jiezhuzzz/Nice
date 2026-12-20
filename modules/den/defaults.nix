@@ -1,7 +1,6 @@
 {
   den,
   lib,
-  nice,
   ...
 }: let
   # llm-agents' cache. It serves a build only while llm-agents' locked nixpkgs
@@ -16,8 +15,6 @@ in {
   den.default = {
     nixos = {pkgs, ...}: {
       system.stateVersion = lib.mkDefault "26.05";
-
-      time.timeZone = lib.mkDefault nice.facts.location.timeZone;
 
       nix.settings = {experimental-features = ["nix-command" "flakes"];} // numtideCache;
 

@@ -27,12 +27,6 @@ in {
         host = fixed types.str "tasks.${config.nice.facts.domain}";
         clientId = fixed types.str "68eb0b54-dd59-4455-96d9-67495b9f84d5";
       };
-      # Chicago.
-      location = {
-        latitude = fixed types.float 41.8781;
-        longitude = fixed types.float (-87.6298);
-        timeZone = fixed types.str "America/Chicago";
-      };
     };
   };
 

@@ -1,4 +1,4 @@
-{nice, ...}: {
+_: {
   den.aspects.desktop.noctalia.shell.homeManager = {pkgs, ...}: {
     # noctalia sets the desktop's color-scheme with `gsettings` or `dconf`,
     # whichever it finds, and a systemd unit's PATH promises neither.
@@ -86,9 +86,9 @@
         };
 
         # noctalia cannot follow another source of light or dark, so it is the
-        # source: it switches at sunrise and sunset here, and the desktop's
+        # source: it switches at sunrise and sunset, and the desktop's
         # color-scheme setting it writes is what every other app follows.
-        location = {inherit (nice.facts.location) latitude longitude;};
+        location.auto_locate = true;
 
         theme = {
           mode = "auto";

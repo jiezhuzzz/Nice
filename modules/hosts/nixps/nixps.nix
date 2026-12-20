@@ -13,6 +13,8 @@
           size = 8192;
         }
       ];
+
+      services.automatic-timezoned.enable = true;
     };
 
     provides.to-users.homeManager = {
