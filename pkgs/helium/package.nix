@@ -62,7 +62,7 @@
   snappy,
   flags ? [],
 }: let
-  version = "0.14.9.1";
+  version = "0.23.4.1";
 
   # Chromium dlopens several of these (libva, vulkan, pipewire) by name at
   # runtime, so rpath alone is not enough.
@@ -128,7 +128,7 @@ in
 
     src = fetchurl {
       url = "https://github.com/imputnet/helium-linux/releases/download/${version}/helium-bin_${version}-1_amd64.deb";
-      hash = "sha256-wtH8yz1EHMNWPXN87N5qLn/zQaRiQzXQQvQbywLOpxE=";
+      hash = "sha256-75EjIMbbC4bN+JEQUSlYcgk/ndOHXtzOXIuTeZyV2k0=";
     };
 
     # The generic ELF hooks would also rewrite Chromium's sandbox helper and
