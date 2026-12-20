@@ -3,7 +3,7 @@
     includes = with den.aspects; [
       cli-packages
       aliases
-      helix
+      mitos
       yazi
       atuin
       direnv
