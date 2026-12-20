@@ -1,6 +1,6 @@
 ---
 name: chameleon-cloud
-description: Use when managing Chameleon Cloud resources - creating leases, reservations, launching bare metal instances, managing networks, floating IPs, ccauth/cc-login authentication, or any openstack/blazar CLI operations on CHI@UC or CHI@TACC
+description: Use when managing Chameleon Cloud resources - creating leases, reservations, launching bare metal instances, managing networks, floating IPs, ccauth authentication, or any openstack/blazar CLI operations on CHI@UC or CHI@TACC
 ---
 
 # Chameleon Cloud Management
@@ -30,17 +30,11 @@ $CHI openstack <args...>
 
 ### Auth details
 
-- The refresh token is cached at `~/.cache/ccauth/refresh_token.json` (override the directory with `CC_LOGIN_STATE`). It comes from Chameleon's single Keycloak realm, so **one login covers both sites** — switching `CHI_SITE` needs no new login.
+- The refresh token is cached at `~/.cache/ccauth/refresh_token-<hash>.json`, one file per IdP and client ID (override the directory with `CC_LOGIN_STATE`). Both sites share Chameleon's single Keycloak realm, so **one login covers both sites** — switching `CHI_SITE` needs no new login.
 - `$CHI blazar` / `$CHI openstack` refuse to run when no token is cached. A cached but *expired* token still makes them block on a device flow whose URL you cannot see, which is why step 3 runs `$CHI login` first.
 - `$CHI logout` clears the cached token.
-- **`cc-login`** (same package) trades the device login for a portable, **unrestricted** OpenStack application credential (default lifetime 24h), for contexts without `ccauth` installed. It can create further non-expiring credentials as the user if leaked, so only generate one when asked and never commit the output:
-  ```bash
-  $CHI cc-login --output-openrc <file>          # export OS_AUTH_TYPE=v3applicationcredential ...
-  $CHI cc-login --output-clouds-yaml <file>     # entry named `chameleon` (--cloud-name to change)
-  $CHI cc-login --force-refresh --output-openrc <file>   # bypass the cached credential
-  ```
-  The wrapper adds the site flags and a per-site credential cache; don't pass them.
-- **On a Chameleon instance**, CC-* images ship `ccauth` and `cc-login` on `cc`'s `PATH`, and they discover site and project from the metadata service. Instance vendordata no longer carries credentials: `~/openrc` is not populated at boot and `cc-generate-openrc` is gone. If the user needs OpenStack credentials *on a node* (e.g. `sudo -E cc-snapshot <image>` or `setup-cc-mount-object-store`), run there: `ccauth openrc --output ~/openrc && source ~/openrc`.
+- `cc-login` no longer exists: ccauth 0.4.0 removed it and no longer creates application credentials. `ccauth openrc` and `ccauth clouds-yaml` write files that still authenticate through ccauth's plugin, so they only work where ccauth is installed next to the OpenStack client.
+- **On a Chameleon instance**, CC-* images ship `ccauth` on `cc`'s `PATH`, and they discover site and project from the metadata service. Instance vendordata no longer carries credentials: `~/openrc` is not populated at boot and `cc-generate-openrc` is gone. If the user needs OpenStack credentials *on a node* (e.g. `sudo -E cc-snapshot <image>` or `setup-cc-mount-object-store`), run there: `ccauth openrc --output ~/openrc && source ~/openrc`.
 
 ## Supported Node Types
 
