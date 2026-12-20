@@ -4,7 +4,7 @@
     virtualisation.oci-containers = {
       backend = "podman";
       containers.metatube = {
-        image = "ghcr.io/metatube-community/metatube-server@sha256:04d58879b76624e180cfdb24cde042b657189eabd3bd4cba851f1d56f7a5be82";
+        image = "ghcr.io/metatube-community/metatube-server@sha256:3717db70cb73036a872fe634e48fab2e4e6270c8665a05de197c85d7c854a1e3";
         ports = ["127.0.0.1:8080:8080"];
         volumes = ["/var/lib/metatube:/config"];
         cmd = [
