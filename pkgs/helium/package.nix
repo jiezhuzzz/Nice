@@ -35,6 +35,7 @@
   libSM,
   libICE,
   alsa-lib,
+  libpulseaudio,
   dbus,
   cups,
   ffmpeg,
@@ -92,6 +93,7 @@
     libSM
     libICE
     alsa-lib
+    libpulseaudio
     dbus
     cups
     ffmpeg
