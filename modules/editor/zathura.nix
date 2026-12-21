@@ -25,6 +25,8 @@
       extraConfig = ''
         include ${source theme.variants.dark}
         include ${colors}
+        set recolor-keephue true
+        set recolor-reverse-video true
       '';
     };
 
