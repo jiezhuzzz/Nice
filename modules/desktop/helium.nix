@@ -12,6 +12,9 @@
           # which is off by default. Pin v3 to avoid the buggy v1 path.
           "--enable-wayland-ime"
           "--wayland-text-input-version=3"
+          # The IPU7 camera's V4L2 nodes carry raw Bayer that Chromium cannot
+          # use; only libcamera, by way of PipeWire, produces usable frames.
+          "--enable-features=WebRtcPipeWireCamera"
         ];
       })
     ];
