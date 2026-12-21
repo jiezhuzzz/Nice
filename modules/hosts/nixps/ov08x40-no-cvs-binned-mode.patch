@@ -1,0 +1,43 @@
+Subject: [PATCH] media: i2c: ov08x40: Do not expose the 2-lane 1928x1088 mode
+
+On this Dell XPS 14 the sensor reaches the IPU7 through an Intel CVS, whose
+firmware re-packs the MIPI stream and supports 1928x1088 only as staggered
+HDR. The driver programs the mode as linear, so the IPU7 rejects every frame
+with INSYS_MSG_ERR_CAPTURE_HW_ERR_BAD_FRAME_DIM: one frame in eight
+completes, and its buffer is all 0xffff. libcamera selects this mode for
+every request up to 1928x1088, so every WebRTC stream comes out white at
+3.6 fps.
+
+Without it, 2-lane modules only offer 3856x2176, which streams cleanly at
+28.6 fps and which libcamera's software ISP scales to the requested size.
+
+Link: https://lore.kernel.org/linux-media/20260904134604.595685-1-pierre@pinon1.fr/
+---
+ drivers/media/i2c/ov08x40.c | 15 ---------------
+ 1 file changed, 15 deletions(-)
+
+diff --git a/drivers/media/i2c/ov08x40.c b/drivers/media/i2c/ov08x40.c
+--- a/drivers/media/i2c/ov08x40.c
++++ b/drivers/media/i2c/ov08x40.c
+@@ -1282,21 +1282,6 @@
+ 		.exposure_shift = 1,
+ 		.exposure_margin = OV08X40_EXPOSURE_MAX_MARGIN,
+ 	},
+-	{
+-		.width = 1928,
+-		.height = 1088,
+-		.vts_def = OV08X40_VTS_BIN_30FPS,
+-		.vts_min = OV08X40_VTS_BIN_30FPS,
+-		.llp = 0x960,
+-		.lanes = 2,
+-		.reg_list = {
+-			.num_of_regs = ARRAY_SIZE(mode_1928x1088_regs_1500mbps),
+-			.regs = mode_1928x1088_regs_1500mbps,
+-		},
+-		.link_freq_index = OV08X40_LINK_FREQ_749MHZ_INDEX,
+-		.exposure_shift = 0,
+-		.exposure_margin = OV08X40_EXPOSURE_MAX_MARGIN,
+-	},
+ };
+
+ static const char * const ov08x40_supply_names[] = {

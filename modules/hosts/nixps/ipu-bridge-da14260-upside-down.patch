@@ -1,0 +1,32 @@
+Subject: [PATCH] media: ipu-bridge: Add upside-down quirk for Dell XPS 14 DA14260
+
+The Dell XPS 14 DA14260 (Panther Lake, IPU7 + Intel CVS) has its OV08X40
+front sensor mounted upside down, but reports a rotation of 0 in its SSDB,
+so without a DMI quirk the image is presented upside down. Mainline already
+carries the same quirk for its sibling, the Dell Pro 14 Premium PA14260.
+
+Add a DMI quirk entry for this model so that a rotation of 180 degrees is
+reported for its OVTI08F4 sensor.
+
+Link: https://git.kernel.org/torvalds/c/010009ac5ad33d871fb219bd42a3097122fcb82a
+---
+ drivers/media/pci/intel/ipu-bridge.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/drivers/media/pci/intel/ipu-bridge.c b/drivers/media/pci/intel/ipu-bridge.c
+--- a/drivers/media/pci/intel/ipu-bridge.c
++++ b/drivers/media/pci/intel/ipu-bridge.c
+@@ -145,6 +145,13 @@
+ 		},
+ 		.driver_data = "OVTI02C1",
+ 	},
++	{
++		.matches = {
++			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Dell Inc."),
++			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "XPS 14 DA14260"),
++		},
++		.driver_data = "OVTI08F4",
++	},
+ 	/*
+ 	 * The first four characters of DMI_BOARD_NAME identify the Lenovo
+ 	 * machine type/model. For example, a DMI_BOARD_NAME starting with
