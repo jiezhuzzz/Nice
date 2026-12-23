@@ -1,4 +1,4 @@
-{
+{lib, ...}: {
   den.aspects.macos.defaults.darwin = {
     system.defaults = {
       dock = {
@@ -38,7 +38,7 @@
         NSNavPanelExpandedStateForSaveMode2 = true;
         PMPrintingExpandedStateForPrint = true;
         PMPrintingExpandedStateForPrint2 = true;
-        _HIHideMenuBar = true;
+        _HIHideMenuBar = lib.mkDefault true;
       };
 
       trackpad.Clicking = true;
