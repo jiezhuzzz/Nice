@@ -23,7 +23,12 @@
       # Claude Code's own `auto` follows the terminal only between its built-in
       # themes, and nothing but a setting names a custom one. So each session
       # starts in the theme matching its terminal and keeps it.
-      package = config.nice.appearance.wrap llmAgents.claude-code (config.nice.theme.pair (variant: ["--settings" (builtins.toJSON {theme = "custom:${variant.slug}";})]));
+      package = config.nice.appearance.wrap llmAgents.claude-code (
+        config.nice.theme.pair (variant: [
+          "--settings"
+          (builtins.toJSON {theme = "custom:${variant.slug}";})
+        ])
+      );
       configDir = "${config.xdg.configHome}/claude";
       context = nice.agents.context;
       settings = {
@@ -89,11 +94,12 @@
         };
         outputStyle = "Concise";
         tui = "fullscreen";
+        workflowSizeGuideline = "large";
         attribution = {
           commit = "";
           pr = "";
         };
-        disableAgentView = true;
+        # disableAgentView = true;
         cleanupPeriodDays = 7;
       };
     };
