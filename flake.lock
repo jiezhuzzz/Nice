@@ -127,11 +127,11 @@
     "caveman": {
       "flake": false,
       "locked": {
-        "lastModified": 1796727811,
-        "narHash": "sha256-Hra/NLY0SHebQ/UtflCmbmQ2+jGlYnNFcRpi0lqNTpE=",
+        "lastModified": 1797996518,
+        "narHash": "sha256-I+2vZbJu/HXtbxy3pHch7eIymKoi3QxZ5zzUNmxBcTQ=",
         "owner": "JuliusBrussee",
         "repo": "caveman",
-        "rev": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
+        "rev": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
         "type": "github"
       },
       "original": {
@@ -193,11 +193,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797468427,
-        "narHash": "sha256-HVb6hf9ZKZqFM4t+FsRSGw7o5kDUiDBu3b0m8f62pRc=",
+        "lastModified": 1797826184,
+        "narHash": "sha256-F3Q/AtsAfCZYh64tM68Z9QYr+jjX+nSj7g2GjlFd0eo=",
         "owner": "LnL7",
         "repo": "nix-darwin",
-        "rev": "6243c96409db44b509eb82bd0fefb04944c30bea",
+        "rev": "b5cf18e386c429d26c9e53d47b03da68cf2121a0",
         "type": "github"
       },
       "original": {
@@ -250,11 +250,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797487853,
-        "narHash": "sha256-VIwO+hqaTPucB9gInsZNw3VCpLr+irPc+nq6IVZhpAc=",
+        "lastModified": 1797949780,
+        "narHash": "sha256-XwF3dhY89Ztg4EbR8qpMmMKSh+DkQxdv7xvbB/QtM/w=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "a4a30114d91417e1cb2e211418eb8a952cbfd760",
+        "rev": "2e99380b326b8007a24c3ab27551a9de8c652e1c",
         "type": "github"
       },
       "original": {
@@ -321,11 +321,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797631142,
-        "narHash": "sha256-c9rrvbLgGgexQwot/5DPVymKy+qTZk0YuGo+g38OV9I=",
+        "lastModified": 1797947730,
+        "narHash": "sha256-k43TF/UcOVGea9bDjoanhevvhwjc2xe+JACCdN8cMys=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "6249d08823f93dc35cb6fdfaeab58acce9de216a",
+        "rev": "2bceff1495c3d01fd16f646361c7916b4c1a577c",
         "type": "github"
       },
       "original": {
@@ -358,11 +358,11 @@
     "homebrew-cask": {
       "flake": false,
       "locked": {
-        "lastModified": 1797665119,
-        "narHash": "sha256-xqFq+2OC6HKMSICDLPJoPlFgZCwWO6sX0jy+g91hO4E=",
+        "lastModified": 1797995216,
+        "narHash": "sha256-TyPHEHpw9orts9QYohKyYuUbgS9bcQVck0xfFtv+2Rk=",
         "owner": "homebrew",
         "repo": "homebrew-cask",
-        "rev": "31785e9dce50fed052440c6d9043c702e7981c12",
+        "rev": "9ae7a41d1deca6a0ec36b523748576895c85221e",
         "type": "github"
       },
       "original": {
@@ -374,11 +374,11 @@
     "homebrew-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1797665449,
-        "narHash": "sha256-1kNDD6hMDq4GmoPAnK0NznOi/ZXCq5BAlABwv0V/0xE=",
+        "lastModified": 1797998109,
+        "narHash": "sha256-ZUjoQf9XmjmfUXUCk2f6Pi1R6mNLQqqJRQdkz9vaNuE=",
         "owner": "homebrew",
         "repo": "homebrew-core",
-        "rev": "a752ed3249c2f1a0f91ca83d31a4c5ba33a036db",
+        "rev": "6369d268c80748d735f6599c73797d577970648a",
         "type": "github"
       },
       "original": {
@@ -438,11 +438,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797663819,
-        "narHash": "sha256-cQbZxbu6cJGkExNsRvqoEcH/hxOPdI7Jk0NE3+q9VH4=",
+        "lastModified": 1797999241,
+        "narHash": "sha256-NqZTLwVAj8atnrc/9BiW76NMtUiQajSOjHjzrQo31Og=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "9cfd562e3d368676edeae75825e4fc20cdb86357",
+        "rev": "63e2fbe086c25860bf89d5f94b33fe83a3d5739b",
         "type": "github"
       },
       "original": {
@@ -458,11 +458,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797623477,
-        "narHash": "sha256-5MQUQRY1p6Kvti54tMeBTMi+nRjPRFFK7Aggl51dOKE=",
+        "lastModified": 1797955559,
+        "narHash": "sha256-azCE9W0058YyVWYAe/dgEKipdFAoSmjrbJSvgN0KY7U=",
         "owner": "mitos-editor",
         "repo": "mitos",
-        "rev": "1dfc1b11812ae1291bcdaae509105af5c066adbf",
+        "rev": "317e22885f4874f2df455851f9b6b197e1f15488",
         "type": "github"
       },
       "original": {
