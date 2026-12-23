@@ -3,6 +3,10 @@
     programs.ssh = {
       enable = true;
       enableDefaultConfig = false;
+      # Chameleon can reclaim floating IPs, so the HostName of `uc` and `tacc`
+      # changes between leases. The chameleon-cloud skill's
+      # attach-floating-ips.sh writes it to these files.
+      includes = ["~/.ssh/chameleon-*"];
       settings."*" = {
         ForwardAgent = false;
         AddKeysToAgent = "yes";
@@ -21,8 +25,9 @@
       };
       # Only Chameleon forwards the agent: forwarding elsewhere leaves a stale
       # $SSH_AUTH_SOCK when the session drops, which then hangs github auth.
-      settings."tacc 129.114.108.129" = {
-        HostName = "129.114.108.129";
+      # The globs are each site's public floating IP subnet, so
+      # `ssh cc@<floating-ip>` matches too.
+      settings."tacc 129.114.108.* 129.114.109.*" = {
         User = "cc";
         ForwardAgent = true;
       };
@@ -31,11 +36,7 @@
         ProxyJump = "tacc";
         ForwardAgent = true;
       };
-      # The alias carries the bare floating IP so `ssh cc@<floating-ip>` matches
-      # too. It is reattached to whichever node is the current bastion; change
-      # both copies together if the project gets a new one.
-      settings."uc 192.5.87.20" = {
-        HostName = "192.5.87.20";
+      settings."uc 192.5.86.* 192.5.87.*" = {
         User = "cc";
         ForwardAgent = true;
       };

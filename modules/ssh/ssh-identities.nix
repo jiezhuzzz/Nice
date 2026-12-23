@@ -13,9 +13,9 @@
   in {
     programs.ssh.settings = {
       "github.com" = forge;
-      "tacc 129.114.108.129" = chameleon;
+      "tacc 129.114.108.* 129.114.109.*" = chameleon;
       "10.52.*.*" = chameleon;
-      "uc 192.5.87.20" = chameleon;
+      "uc 192.5.86.* 192.5.87.*" = chameleon;
       "10.140.*.*" = chameleon;
       uchicago =
         lab

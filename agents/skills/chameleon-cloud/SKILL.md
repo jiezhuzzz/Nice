@@ -87,7 +87,7 @@ Run the lease creation script. It creates a `physical:host` lease starting now a
 <skill-base-dir>/scripts/create-lease.sh <name> <node-type> <count> "<end-date>"
 ```
 
-`<end-date>` is UTC (`YYYY-MM-DD HH:MM`). No floating IP is reserved; Step 6 reuses the site's pre-existing IP.
+`<end-date>` is UTC (`YYYY-MM-DD HH:MM`). No floating IP is reserved; Step 6 allocates one when needed.
 
 ### Step 5: Launch Instances
 
@@ -103,22 +103,23 @@ Run it with `run_in_background` and wait for its exit notification; it polls and
 
 ### Step 6: Attach Floating IP
 
-After instances are ACTIVE, run the attach script. It attaches the site's pre-existing floating IP to `<lease-name>-1` (bastion host pattern).
-
-Each site's floating IP is the `HostName` of its ssh alias (`uc` or `tacc`, from `modules/ssh/ssh.nix`). Print it with:
-
-```bash
-ssh -G -T "$CHI_SITE" | awk '$1 == "hostname" { print $2 }'
-```
+After instances are ACTIVE, run the attach script. It attaches a floating IP to `<lease-name>-1` (bastion host pattern).
 
 ```bash
 <skill-base-dir>/scripts/attach-floating-ips.sh <lease-name>
 ```
 
-The script detaches the IP from any previous server before attaching. If it fails with `No FloatingIP found`, the IP was reclaimed from the project; Neutron policy forbids requesting a specific address. Ask the user, then allocate a new one with `$CHI openstack floating ip create public` and update the `uc`/`tacc` host in `modules/ssh/ssh.nix`, both its `HostName` and the IP in its block name (`uc 192.5.87.20`, `tacc 129.114.108.129`), and the same block name in `modules/ssh/ssh-identities.nix`. Then switch the operator host so `ssh -G` returns the new IP.
+The site has no fixed floating IP: Chameleon can reclaim it, and Neutron policy forbids requesting a specific address. The script takes the first of these that applies:
+1. The IP already attached to the instance.
+2. The IP this machine used last, if the project still holds it and it is idle.
+3. A newly allocated IP.
+
+It never takes an IP from another server, and never picks up other idle IPs in the project, since those can belong to teammates.
+
+The script records the IP as the `HostName` of the site's ssh alias (`uc` or `tacc`) in `~/.ssh/chameleon-<site>`, which `modules/ssh/ssh.nix` includes. The file exists only on the machine that ran the script. The alias points at the most recent lease; reach an older bastion by its IP.
 
 SSH access:
-- **Bastion (first node):** `ssh cc@<floating-ip>`
+- **Bastion (first node):** `ssh <site>` or `ssh cc@<floating-ip>`
 - **Other nodes:** `ssh -J cc@<floating-ip> cc@<private-ip>`
 
 ### Step 7: Post-Instance Setup

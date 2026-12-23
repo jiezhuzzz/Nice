@@ -14,29 +14,37 @@ uc | tacc) ;;
   ;;
 esac
 
-# The uc and tacc aliases are defined in NICE's modules/ssh/ssh.nix. -T
-# stops ssh -G from warning about a pseudo-terminal when stdin is not a tty.
-FLOATING_IP=$(ssh -G -T "$CHI_SITE" | awk '$1 == "hostname" { print $2 }')
-if [ "$FLOATING_IP" = "$CHI_SITE" ]; then
-  echo "ssh alias $CHI_SITE has no HostName; switch to NICE's ssh config first" >&2
-  exit 1
-fi
-
 INSTANCE="$LEASE_NAME-1"
-echo "Floating IP: $FLOATING_IP (CHI@${CHI_SITE^^})"
-echo "Target instance: $INSTANCE"
+# NICE's modules/ssh/ssh.nix includes ~/.ssh/chameleon-*.
+SSH_ALIAS_FILE="$HOME/.ssh/chameleon-$CHI_SITE"
+echo "Target instance: $INSTANCE (CHI@${CHI_SITE^^})"
 
-"$CHI" openstack server show "$INSTANCE" -f value -c id >/dev/null
+ports=$("$CHI" openstack port list --server "$INSTANCE" -f json)
+ips=$("$CHI" openstack floating ip list -f json)
+last_ip=$(awk '$1 == "HostName" { print $2 }' "$SSH_ALIAS_FILE" 2>/dev/null || true)
 
-echo "Checking if floating IP is currently attached..."
-current_server=$("$CHI" openstack floating ip show "$FLOATING_IP" -f json | jq -r '.port_id // empty')
-if [ -n "$current_server" ]; then
-  echo "  Detaching from current server..."
-  "$CHI" openstack floating ip unset --port "$FLOATING_IP"
+attached_ip=$(jq -nr --argjson ports "$ports" --argjson ips "$ips" \
+  'first($ips[] | select(.Port | IN($ports[].ID)) | ."Floating IP Address")')
+
+if [ -n "$attached_ip" ]; then
+  FLOATING_IP=$attached_ip
+  echo "$FLOATING_IP is already attached"
+elif jq -e --arg ip "$last_ip" 'any(.[]; ."Floating IP Address" == $ip and .Port == null)' <<<"$ips" >/dev/null; then
+  FLOATING_IP=$last_ip
+  echo "Reusing idle floating IP $FLOATING_IP"
+else
+  FLOATING_IP=$("$CHI" openstack floating ip create public -f value -c floating_ip_address)
+  echo "Allocated floating IP $FLOATING_IP"
 fi
 
-echo "Attaching $FLOATING_IP to $INSTANCE..."
-"$CHI" openstack server add floating ip "$INSTANCE" "$FLOATING_IP"
+# Recorded before attaching, so a failed attach reuses this IP on the next run
+# instead of leaking it.
+printf 'Host %s\n  HostName %s\n' "$CHI_SITE" "$FLOATING_IP" >"$SSH_ALIAS_FILE"
+
+if [ -z "$attached_ip" ]; then
+  echo "Attaching $FLOATING_IP to $INSTANCE..."
+  "$CHI" openstack server add floating ip "$INSTANCE" "$FLOATING_IP"
+fi
 
 echo ""
 echo "Verifying..."
@@ -44,6 +52,6 @@ echo "Verifying..."
 
 echo ""
 echo "SSH access:"
-echo "  Bastion: ssh cc@$FLOATING_IP"
+echo "  Bastion: ssh $CHI_SITE (or ssh cc@$FLOATING_IP)"
 echo "  Other nodes: ssh -J cc@$FLOATING_IP cc@<private-ip>"
 echo "Done."
