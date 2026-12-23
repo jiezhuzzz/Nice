@@ -26,9 +26,17 @@
     };
   };
 
-  den.aspects.claude-code.plugins.homeManager = {pkgs, ...}: let
+  den.aspects.claude-code.plugins.homeManager = {
+    config,
+    pkgs,
+    ...
+  }: let
     officialPlugins = "${inputs.claude-plugins-official}/plugins";
   in {
+    # Ponytail has no setting for its band, only the flag file that
+    # `/ponytail band off` writes.
+    home.file."${config.programs.claude-code.configDir}/.ponytail-band".text = "off";
+
     # An attribute set rather than a list: the list form derives each directory
     # name from the store path and yields churn like `bxa1s0m3h4sh-source`.
     programs.claude-code.plugins = {
