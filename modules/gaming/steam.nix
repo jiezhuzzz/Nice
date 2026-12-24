@@ -35,7 +35,7 @@
 
       programs.gamemode.enable = true;
 
-      # Registering /fast/games as a Steam library is NOT declarable: it is Steam
+      # Registering /scratch/games as a Steam library is NOT declarable: it is Steam
       # client state in ~/.local/share/Steam/{config,steamapps}/libraryfolders.vdf,
       # added by hand. Edit both vdfs only with Steam stopped, since Steam
       # rewrites them on exit.

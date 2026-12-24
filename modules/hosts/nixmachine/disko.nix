@@ -23,13 +23,31 @@
       sdi = "ata-ST12000VN0008-3MH101_ZZ30E2PZ";
     };
 
-    mkMountOptions = owner: group: mode: [
-      "X-mount.owner=${owner}"
-      "X-mount.group=${group}"
-      "X-mount.mode=${mode}"
-    ];
-    mkSharedMountOptions = group: mkMountOptions "root" group "2775";
-    mkUserMountOptions = mode: mkMountOptions nice.user.name "users" mode;
+    shared = group: {
+      inherit group;
+      user = "root";
+      mode = "2775";
+    };
+    private = {
+      user = nice.user.name;
+      group = "users";
+      mode = "0700";
+    };
+    dataMounts = {
+      "/tank/media" = shared "media";
+      "/tank/photos" = shared "media";
+      # 0711 lets a service user reach its own subdirectory without listing the
+      # rest.
+      "/tank/backups" = {
+        user = "root";
+        group = "root";
+        mode = "0711";
+      };
+      "/tank/research/datasets" = private;
+      "/tank/research/outputs" = private;
+      "/scratch/games" = shared "games";
+      "/scratch/research" = private;
+    };
 
     poolOptions = {
       ashift = "12";
@@ -62,7 +80,8 @@
 
     # Partition names matter: disko derives partlabels `disk-<diskname>-<partname>`
     # from them, and tank's special-vdev members reference those labels by literal
-    # path below.
+    # path below. The `fast` partition holds the scratch pool under the label the
+    # disks already carry.
     mkNvme = id: espMount: {
       type = "disk";
       device = "/dev/disk/by-id/${id}";
@@ -97,7 +116,7 @@
             size = "100%";
             content = {
               type = "zfs";
-              pool = "fast";
+              pool = "scratch";
             };
           };
         };
@@ -188,7 +207,7 @@
             ];
           };
           options = poolOptions;
-          inherit rootFsOptions;
+          rootFsOptions = rootFsOptions // {mountpoint = "/tank";};
           # special_small_blocks must stay below recordsize, else ALL writes land
           # on the special vdev. Once special is full, overflow goes back to HDD
           # silently.
@@ -196,78 +215,45 @@
             "media" = {
               type = "zfs_fs";
               mountpoint = "/tank/media";
-              mountOptions = mkSharedMountOptions "media";
               options = {
-                mountpoint = "legacy";
                 recordsize = "1M";
                 special_small_blocks = "0";
-              };
-            };
-            "cache" = {
-              type = "zfs_fs";
-              options = {
-                mountpoint = "none";
-                canmount = "off";
-                "com.sun:auto-snapshot" = "false";
-              };
-            };
-            "cache/registry" = {
-              type = "zfs_fs";
-              mountpoint = "/tank/cache/registry";
-              mountOptions = mkUserMountOptions "0700";
-              options = {
-                mountpoint = "legacy";
-                recordsize = "1M";
-                special_small_blocks = "0";
-                compression = "lz4";
-                atime = "off";
-                "com.sun:auto-snapshot" = "false";
-              };
-            };
-            "cache/models" = {
-              type = "zfs_fs";
-              mountpoint = "/tank/cache/models";
-              mountOptions = mkUserMountOptions "0755";
-              options = {
-                mountpoint = "legacy";
-                recordsize = "1M";
-                special_small_blocks = "0";
-                compression = "zstd-fast";
-                atime = "off";
-                "com.sun:auto-snapshot" = "false";
-              };
-            };
-            # Not rebuildable despite sitting under `cache`. Mode 0711 so a
-            # service user can traverse to its own subdirectory without listing
-            # the rest.
-            "cache/backups" = {
-              type = "zfs_fs";
-              mountpoint = "/tank/cache/backups";
-              mountOptions = mkMountOptions "root" "root" "0711";
-              options = {
-                mountpoint = "legacy";
-                special_small_blocks = "0";
-                # Inert until a snapshot service exists; set so this doesn't
-                # inherit the cache parent's `false`.
-                "com.sun:auto-snapshot" = "true";
               };
             };
             "photos" = {
               type = "zfs_fs";
-              mountpoint = "/tank/media/photos";
-              mountOptions = mkSharedMountOptions "media";
+              mountpoint = "/tank/photos";
               options = {
-                mountpoint = "legacy";
                 recordsize = "1M";
                 special_small_blocks = "16K";
               };
+            };
+            "backups" = {
+              type = "zfs_fs";
+              mountpoint = "/tank/backups";
+            };
+            "research" = {
+              type = "zfs_fs";
+              options = {
+                canmount = "off";
+                recordsize = "1M";
+                special_small_blocks = "64K";
+              };
+            };
+            "research/datasets" = {
+              type = "zfs_fs";
+              mountpoint = "/tank/research/datasets";
+            };
+            "research/outputs" = {
+              type = "zfs_fs";
+              mountpoint = "/tank/research/outputs";
             };
           };
         };
 
         # NO REDUNDANCY: losing either NVMe loses the entire pool. Keep canonical
         # copies of anything important on rpool, tank, or remote storage.
-        fast = {
+        scratch = {
           type = "zpool";
           mode = ""; # empty mode = stripe
           options = poolOptions;
@@ -275,30 +261,51 @@
             rootFsOptions
             // {
               compression = "lz4";
-              "com.sun:auto-snapshot" = "false";
+              mountpoint = "/scratch";
             };
           datasets = {
             "games" = {
               type = "zfs_fs";
-              mountpoint = "/fast/games";
-              mountOptions = mkSharedMountOptions "games";
-              options = {
-                mountpoint = "legacy";
-                recordsize = "1M";
-              };
+              mountpoint = "/scratch/games";
+              options.recordsize = "1M";
             };
-            "cache" = {
+            "research" = {
               type = "zfs_fs";
-              mountpoint = "/fast/cache";
-              mountOptions = mkUserMountOptions "0700";
+              mountpoint = "/scratch/research";
               options = {
-                mountpoint = "legacy";
                 recordsize = "128K";
-                refquota = "3T";
+                quota = "3T";
               };
             };
           };
         };
+      };
+    };
+
+    # Each project and benchmark is a dataset made with `zfs create`, which only
+    # zfs-mount.service can mount. It must own the declared mounts too: systemd
+    # mounting them from fstab races it at boot.
+    fileSystems = lib.mapAttrs (_: _: {enable = false;}) dataMounts;
+    boot.zfs.extraPools = ["tank" "scratch"];
+    systemd.tmpfiles.settings."10-data-mounts" = lib.mapAttrs (_: z: {inherit z;}) dataMounts;
+
+    services.sanoid = {
+      enable = true;
+      templates.durable = {
+        hourly = 24;
+        daily = 30;
+        monthly = 6;
+        yearly = 0;
+        autosnap = true;
+        autoprune = true;
+      };
+      datasets = {
+        "tank/research/outputs" = {
+          useTemplate = ["durable"];
+          recursive = true;
+        };
+        "tank/photos".useTemplate = ["durable"];
+        "tank/backups".useTemplate = ["durable"];
       };
     };
   };

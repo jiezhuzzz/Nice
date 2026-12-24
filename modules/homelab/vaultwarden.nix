@@ -3,9 +3,6 @@
 #
 # The first account is created from /admin. ADMIN_TOKEN must be an Argon2 PHC
 # hash (`vaultwarden hash`), not a plaintext password.
-#
-# TODO: the nightly backup overwrites a single copy and keeps no history; add
-# ZFS snapshots.
 {
   den.aspects.homelab.vaultwarden.nixos = {config, ...}: {
     nice.web.services.vault = {
@@ -20,7 +17,7 @@
     services.vaultwarden = {
       enable = true;
       dbBackend = "sqlite"; # also required by backupDir (module assertion)
-      backupDir = "/tank/cache/backups/vaultwarden";
+      backupDir = "/tank/backups/vaultwarden";
       environmentFile = config.age.secrets.vaultwarden-admin-token.path;
 
       config = {
