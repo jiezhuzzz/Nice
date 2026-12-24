@@ -24,9 +24,12 @@
         ".DS_Store"
         ".codex/"
         ".claude/"
+        ".mcp.json"
+        "CLAUDE.local.md"
         ".agents/"
         ".direnv/"
         ".envrc.local"
+        ".env"
       ];
       settings = {
         user.name = nice.user.fullName;
