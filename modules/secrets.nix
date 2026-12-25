@@ -10,7 +10,6 @@ in
       chameleon-ssh-key = "ssh/chameleon.age";
       lab-ssh-key = "ssh/lab.age";
       home-ssh-key = "ssh/home.age";
-      taskwarrior-sync = "taskwarrior/sync.age";
     }
     // scoped "homelab" {
       rclone-gdrive-token = "rclone/gdrive.age";

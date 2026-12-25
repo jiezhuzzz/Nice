@@ -25,11 +25,6 @@ in
 
     facts = {
       domain = fixed types.str "jiezhu.me";
-      # Every replica shares one client ID: it names the task list, not a device.
-      tasks = {
-        host = fixed types.str "tasks.${config.nice.facts.domain}";
-        clientId = fixed types.str "68eb0b54-dd59-4455-96d9-67495b9f84d5";
-      };
     };
   };
 
