@@ -15,8 +15,6 @@ in
       rclone-gdrive-token = "rclone/gdrive.age";
       waqi-token = "glance/waqi-token.age";
       cloudflare-token = "caddy/cloudflare-token.age";
-      litellm-provider-keys = "llm/provider-keys.age";
-      xuewen-provider-keys = "llm/provider-keys.age";
       media-filer-provider-keys = "llm/provider-keys.age";
       vaultwarden-admin-token = "vaultwarden/admin-token.age";
       miniflux-admin-credentials = "miniflux/admin-credentials.age";

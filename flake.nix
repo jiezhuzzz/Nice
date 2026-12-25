@@ -97,12 +97,5 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
-    xuewen = {
-      url = "github:r3clab/Xuewen";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
-      };
-    };
   };
 }
