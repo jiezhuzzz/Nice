@@ -4,7 +4,7 @@
 # The first account is created from /admin. ADMIN_TOKEN must be an Argon2 PHC
 # hash (`vaultwarden hash`), not a plaintext password.
 {
-  den.aspects.homelab.vaultwarden.nixos = {config, ...}: {
+  den.aspects.homelab.vaultwarden.nixos = { config, ... }: {
     nice.web.services.vault = {
       port = 8222;
       order = 60;

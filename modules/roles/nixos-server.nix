@@ -4,14 +4,15 @@
   den,
   nice,
   ...
-}: {
+}:
+{
   den.aspects.nixos-server = {
     includes = with den.aspects; [
       tailscale
       mdns
     ];
 
-    nixos = {pkgs, ...}: {
+    nixos = { pkgs, ... }: {
       services.openssh = {
         enable = true;
         settings.PermitRootLogin = "no";
@@ -40,10 +41,13 @@
 
     # SAFETY: scoped to jie, so a second user gets neither jie's credentials nor
     # the root-equivalent podman group.
-    provides.${nice.user.name}.user = {osConfig, ...}: {
+    provides.${nice.user.name}.user = { osConfig, ... }: {
       # SAFETY: podman socket access is root-equivalent, which `wheel` already
       # grants on this box.
-      extraGroups = ["media" "podman"];
+      extraGroups = [
+        "media"
+        "podman"
+      ];
       # Keeps jie's user timers running with no login session open.
       linger = true;
       # Only seeds the password at account creation (mutable users). Rotate with

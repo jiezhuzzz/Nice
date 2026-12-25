@@ -1,4 +1,4 @@
-{fetchzip}:
+{ fetchzip }:
 fetchzip rec {
   pname = "obsidian-iconic";
   version = "1.1.11";

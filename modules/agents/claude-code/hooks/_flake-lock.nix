@@ -1,8 +1,8 @@
 {
-  keywords = ["flake.lock"];
+  keywords = [ "flake.lock" ];
   # Edit() alone — file rules match every editing tool, so a Write() entry is
   # redundant and warns at startup.
-  deny = ["Edit(**/flake.lock)"];
+  deny = [ "Edit(**/flake.lock)" ];
   script."Edit|Write" = ''
     path=$(jq -r '.tool_input.file_path // ""' <<<"$input")
 

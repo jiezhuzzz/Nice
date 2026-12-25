@@ -1,5 +1,8 @@
 {
-  keywords = ["nix-env" "profile"];
+  keywords = [
+    "nix-env"
+    "profile"
+  ];
   deny = [
     "Bash(nix-env -i*)"
     "Bash(nix-env --install*)"

@@ -59,8 +59,11 @@
       }
       "https://raw.githubusercontent.com/o/r/main/f"
     ];
-    Edit = ["/x/flake.lock" "flake.lock"];
-    Write = ["/x/flake.lock"];
+    Edit = [
+      "/x/flake.lock"
+      "flake.lock"
+    ];
+    Write = [ "/x/flake.lock" ];
   };
 
   allow = {
@@ -85,6 +88,9 @@
       "https://github.blog/x"
       "https://o.github.io/r"
     ];
-    Edit = ["/x/flake.lock.bak" "/x/flake.nix"];
+    Edit = [
+      "/x/flake.lock.bak"
+      "/x/flake.nix"
+    ];
   };
 }

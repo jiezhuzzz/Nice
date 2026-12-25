@@ -1,11 +1,12 @@
 {
-  den.aspects.nixps.camera.nixos = {config, ...}: {
+  den.aspects.nixps.camera.nixos = { config, ... }: {
     boot.extraModulePackages = [
-      (config.boot.kernelPackages.callPackage ({
-        stdenv,
-        kernel,
-        kernelModuleMakeFlags,
-      }:
+      (config.boot.kernelPackages.callPackage (
+        {
+          stdenv,
+          kernel,
+          kernelModuleMakeFlags,
+        }:
         stdenv.mkDerivation {
           pname = "nixps-camera-modules";
           inherit (kernel) version src;
@@ -31,7 +32,10 @@
             ./ipu-bridge-da14260-upside-down.patch
           ];
 
-          hardeningDisable = ["format" "pic"];
+          hardeningDisable = [
+            "format"
+            "pic"
+          ];
           nativeBuildInputs = kernel.moduleBuildDependencies;
           makeFlags = kernelModuleMakeFlags;
 
@@ -51,7 +55,8 @@
             install -Dm444 -t "$out/lib/modules/${kernel.modDirVersion}/updates" drivers/media/i2c/ov08x40.ko drivers/media/pci/intel/ipu-bridge.ko
             runHook postInstall
           '';
-        }) {})
+        }
+      ) { })
     ];
   };
 }

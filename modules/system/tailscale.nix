@@ -8,6 +8,6 @@
       openFirewall = true;
     };
     # SAFETY: the tailnet contains only jie's logged-in devices.
-    networking.firewall.trustedInterfaces = ["tailscale0"];
+    networking.firewall.trustedInterfaces = [ "tailscale0" ];
   };
 }

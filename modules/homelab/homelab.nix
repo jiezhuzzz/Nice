@@ -1,3 +1,3 @@
-{den, ...}: {
-  den.aspects.homelab.includes = [den.aspects.homelab._];
+{ den, ... }: {
+  den.aspects.homelab.includes = [ den.aspects.homelab._ ];
 }

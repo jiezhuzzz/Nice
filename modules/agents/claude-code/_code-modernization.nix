@@ -4,7 +4,7 @@
   runCommand,
   src,
 }:
-runCommand "code-modernization" {} ''
+runCommand "code-modernization" { } ''
   cp -r ${src} $out
   chmod -R u+w $out
   cd $out

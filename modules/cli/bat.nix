@@ -1,5 +1,5 @@
 {
-  den.aspects.bat.homeManager = {config, ...}: {
+  den.aspects.bat.homeManager = { config, ... }: {
     programs.bat.enable = true;
 
     # Not bat's own `--theme-light`/`--theme-dark`: those ask the terminal, and

@@ -6,7 +6,7 @@
       # Chameleon can reclaim floating IPs, so the HostName of `uc` and `tacc`
       # changes between leases. The chameleon-cloud skill's
       # attach-floating-ips.sh writes it to these files.
-      includes = ["~/.ssh/chameleon-*"];
+      includes = [ "~/.ssh/chameleon-*" ];
       settings."*" = {
         ForwardAgent = false;
         AddKeysToAgent = "yes";

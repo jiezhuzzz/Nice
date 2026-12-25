@@ -1,4 +1,4 @@
-{lib, ...}: {
+{ lib, ... }: {
   den.aspects.macos.defaults.darwin = {
     system.defaults = {
       dock = {

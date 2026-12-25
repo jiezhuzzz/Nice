@@ -1,3 +1,3 @@
-{den, ...}: {
-  den.aspects.standalone.includes = [den.aspects.server];
+{ den, ... }: {
+  den.aspects.standalone.includes = [ den.aspects.server ];
 }

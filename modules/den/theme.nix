@@ -3,26 +3,29 @@
   lib,
   nice,
   ...
-}: let
+}:
+let
   inherit (lib) mkOption types;
   inherit (nice) fixed;
 
   palettes = lib.importJSON "${inputs.catppuccin-palette}/palette.json";
 
   variants =
-    lib.mapAttrs (appearance: flavor: rec {
-      inherit appearance flavor;
-      accent = "mauve";
-      slug = "catppuccin-${flavor}";
-      accentSlug = "${slug}-${accent}";
-      title = "Catppuccin ${lib.toSentenceCase flavor}";
-      palette = lib.mapAttrs (_: color: color.hex) palettes.${flavor}.colors;
-    }) {
-      light = "latte";
-      dark = "mocha";
-    };
+    lib.mapAttrs
+      (appearance: flavor: rec {
+        inherit appearance flavor;
+        accent = "mauve";
+        slug = "catppuccin-${flavor}";
+        accentSlug = "${slug}-${accent}";
+        title = "Catppuccin ${lib.toSentenceCase flavor}";
+        palette = lib.mapAttrs (_: color: color.hex) palettes.${flavor}.colors;
+      })
+      {
+        light = "latte";
+        dark = "mocha";
+      };
 
-  theme = {pkgs, ...}: {
+  theme = { pkgs, ... }: {
     # catppuccin/nix builds the palette as a package, and reading a package
     # while evaluating needs a builder for the host's platform.
     config.catppuccin.sources.palette = inputs.catppuccin-palette.outPath;
@@ -46,7 +49,8 @@
       };
     };
   };
-in {
+in
+{
   flake-file.inputs = {
     catppuccin = {
       url = "github:catppuccin/nix";
@@ -60,7 +64,10 @@ in {
 
   den.default = {
     nixos = {
-      imports = [inputs.catppuccin.nixosModules.catppuccin theme];
+      imports = [
+        inputs.catppuccin.nixosModules.catppuccin
+        theme
+      ];
       # What NixOS itself themes (boot splash, console) is drawn before any
       # appearance is known, so it stays on the dark variant.
       catppuccin = {
@@ -70,7 +77,10 @@ in {
       };
     };
     homeManager = {
-      imports = [inputs.catppuccin.homeModules.catppuccin theme];
+      imports = [
+        inputs.catppuccin.homeModules.catppuccin
+        theme
+      ];
       # Here only for `catppuccin.sources`, each port's theme files: a tool
       # picks its own pair from them, since catppuccin/nix applies one flavor.
       catppuccin = {

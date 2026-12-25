@@ -1,5 +1,8 @@
 {
-  keywords = ["pip" "python"];
+  keywords = [
+    "pip"
+    "python"
+  ];
   deny = [
     "Bash(python *)"
     "Bash(python3 *)"

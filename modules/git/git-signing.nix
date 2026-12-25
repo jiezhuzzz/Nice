@@ -1,8 +1,8 @@
 # Import only where a key source exists (an agent holding the key, or the
 # agenix file that git-agentless-signing.nix points at), or every commit fails
 # to sign.
-{nice, ...}: {
-  den.aspects.git-signing.homeManager = {lib, ...}: {
+{ nice, ... }: {
+  den.aspects.git-signing.homeManager = { lib, ... }: {
     programs.git.settings = {
       user.signingkey = lib.mkDefault "key::${nice.user.signingKey}";
       gpg.format = "ssh";

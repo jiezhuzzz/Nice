@@ -1,35 +1,40 @@
 # The *.jiezhu.me A record must stay DNS-only (grey cloud) in Cloudflare: the
 # edge can't reach nixmachine's 100.x tailnet address.
-{nice, ...}: {
-  den.aspects.homelab.caddy.nixos = {
-    config,
-    lib,
-    pkgs,
-    ...
-  }: let
-    inherit (config.nice.web) ordered;
-    inherit (nice.facts) domain;
+{ nice, ... }: {
+  den.aspects.homelab.caddy.nixos =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      inherit (config.nice.web) ordered;
+      inherit (nice.facts) domain;
 
-    proxyBlock = svc: let
-      target = "127.0.0.1:${toString svc.port}";
+      proxyBlock =
+        svc:
+        let
+          target = "127.0.0.1:${toString svc.port}";
+        in
+        if svc.proxyDirectives != null then
+          ''
+            reverse_proxy ${target} {
+              ${svc.proxyDirectives}
+            }''
+        else
+          "reverse_proxy ${target}";
     in
-      if svc.proxyDirectives != null
-      then ''
-        reverse_proxy ${target} {
-          ${svc.proxyDirectives}
-        }''
-      else "reverse_proxy ${target}";
-  in {
-    services.caddy = {
-      enable = true;
-      package = pkgs.caddy.withPlugins {
-        plugins = ["github.com/caddy-dns/cloudflare@v0.2.4"];
-        hash = "sha256-rpvV/CHi6aqTqJbMtoSDuOUIENkhOdXwbOiXtOkJEmw=";
-      };
-      environmentFile = config.age.secrets.cloudflare-token.path;
+    {
+      services.caddy = {
+        enable = true;
+        package = pkgs.caddy.withPlugins {
+          plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
+          hash = "sha256-rpvV/CHi6aqTqJbMtoSDuOUIENkhOdXwbOiXtOkJEmw=";
+        };
+        environmentFile = config.age.secrets.cloudflare-token.path;
 
-      virtualHosts."*.${domain}".extraConfig =
-        ''
+        virtualHosts."*.${domain}".extraConfig = ''
           tls {
             dns cloudflare {env.CLOUDFLARE_API_TOKEN}
             resolvers 1.1.1.1
@@ -42,13 +47,12 @@
             ${proxyBlock svc}
           }
 
-        '')
-        ordered
+        '') ordered
         + ''
           handle {
             abort
           }
         '';
+      };
     };
-  };
 }

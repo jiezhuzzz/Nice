@@ -1,5 +1,5 @@
-{nice, ...}: {
-  den.aspects.homelab.miniflux.nixos = {config, ...}: {
+{ nice, ... }: {
+  den.aspects.homelab.miniflux.nixos = { config, ... }: {
     nice.web.services.miniflux = {
       port = 8086;
       order = 90;

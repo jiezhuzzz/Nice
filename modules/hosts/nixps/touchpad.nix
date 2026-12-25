@@ -1,13 +1,13 @@
 {
-  den.aspects.nixps.touchpad.nixos = {pkgs, ...}: {
+  den.aspects.nixps.touchpad.nixos = { pkgs, ... }: {
     # The clickpad's physical button intermittently produces no POINTER_BUTTON
     # after boot: hid-generic races hid-multitouch for the device, and
     # re-binding to hid-multitouch restores it. The rebind is unconditional
     # because the bad state cannot be detected without a physical press.
     systemd.services.touchpad-rebind = {
       description = "Rebind the I2C-HID touchpad so its physical click works";
-      wantedBy = ["multi-user.target"];
-      after = ["systemd-udev-settle.service"];
+      wantedBy = [ "multi-user.target" ];
+      after = [ "systemd-udev-settle.service" ];
 
       serviceConfig = {
         Type = "oneshot";

@@ -1,11 +1,14 @@
 {
-  den.aspects.desktop.login.nixos = {config, ...}: {
+  den.aspects.desktop.login.nixos = { config, ... }: {
     # The nixpkgs module owns the greetd plumbing, so this module must NOT
     # configure `services.greetd` by hand.
     services.displayManager.noctalia-greeter = {
       enable = true;
 
-      extraArgs = ["--session" "niri"];
+      extraArgs = [
+        "--session"
+        "niri"
+      ];
 
       # Linked over /var/lib/noctalia-greeter/greeter.toml on every boot,
       # replacing whatever is there. Wallpaper and palette are omitted because

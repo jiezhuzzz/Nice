@@ -1,5 +1,5 @@
 {
-  den.aspects.cli-packages.homeManager = {pkgs, ...}: {
+  den.aspects.cli-packages.homeManager = { pkgs, ... }: {
     home.packages = with pkgs; [
       ast-grep
       comma

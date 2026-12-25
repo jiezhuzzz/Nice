@@ -1,5 +1,5 @@
 {
-  den.aspects.fonts.os = {pkgs, ...}: {
+  den.aspects.fonts.os = { pkgs, ... }: {
     fonts.packages = with pkgs; [
       nerd-fonts.jetbrains-mono
       nerd-fonts.inconsolata

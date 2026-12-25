@@ -1,8 +1,12 @@
-{den, ...}: {
+{ den, ... }: {
   den.aspects.nixps = {
-    includes = with den.aspects; [nixos-workstation laptop nixps._];
+    includes = with den.aspects; [
+      nixos-workstation
+      laptop
+      nixps._
+    ];
 
-    nixos = {pkgs, ...}: {
+    nixos = { pkgs, ... }: {
       environment.systemPackages = with pkgs; [
         wifitui
       ];

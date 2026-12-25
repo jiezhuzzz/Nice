@@ -1,4 +1,4 @@
-{fetchzip}:
+{ fetchzip }:
 fetchzip rec {
   pname = "obsidian-admonition";
   version = "12.0.11";

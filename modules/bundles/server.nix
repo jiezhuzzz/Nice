@@ -1,4 +1,4 @@
-{den, ...}: {
+{ den, ... }: {
   den.aspects.server.includes = with den.aspects; [
     core
     bash

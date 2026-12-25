@@ -4,8 +4,8 @@
 #
 # SHIORI_HTTP_SECRET_KEY is deliberately unset: losing sessions on restart costs
 # nothing, because the header re-authenticates every request.
-{nice, ...}: {
-  den.aspects.homelab.shiori.nixos = {config, ...}: {
+{ nice, ... }: {
+  den.aspects.homelab.shiori.nixos = { config, ... }: {
     nice.web.services.shiori = {
       port = 8084;
       order = 80;

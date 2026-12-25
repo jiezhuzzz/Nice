@@ -1,4 +1,4 @@
-{den, ...}: {
+{ den, ... }: {
   den.aspects.nixos-workstation = {
     includes = with den.aspects; [
       audio

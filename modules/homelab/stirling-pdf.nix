@@ -1,5 +1,5 @@
 {
-  den.aspects.homelab.stirling-pdf.nixos = {config, ...}: {
+  den.aspects.homelab.stirling-pdf.nixos = { config, ... }: {
     nice.web.services.pdf = {
       port = 8082;
       lan = true;
@@ -16,10 +16,10 @@
         SERVER_PORT = config.nice.web.services.pdf.port;
         SECURITY_ENABLELOGIN = "true";
       };
-      environmentFiles = [config.age.secrets.stirling-pdf-admin.path];
+      environmentFiles = [ config.age.secrets.stirling-pdf-admin.path ];
     };
 
     # Upstream has no openFirewall option.
-    networking.firewall.allowedTCPPorts = [config.nice.web.services.pdf.port];
+    networking.firewall.allowedTCPPorts = [ config.nice.web.services.pdf.port ];
   };
 }

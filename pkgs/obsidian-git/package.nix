@@ -1,4 +1,4 @@
-{fetchzip}:
+{ fetchzip }:
 fetchzip rec {
   pname = "obsidian-git";
   version = "2.45.0";

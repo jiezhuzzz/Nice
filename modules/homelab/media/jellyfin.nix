@@ -14,6 +14,10 @@
       enable = true;
       openFirewall = true;
     };
-    users.users.jellyfin.extraGroups = ["media" "render" "video"];
+    users.users.jellyfin.extraGroups = [
+      "media"
+      "render"
+      "video"
+    ];
   };
 }

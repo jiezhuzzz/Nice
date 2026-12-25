@@ -1,6 +1,6 @@
 # SAFETY: openFirewall is any-source; the box is NAT'd (v4) and ULA-only (v6).
 _: {
-  den.aspects.homelab.glance.nixos = {config, ...}: {
+  den.aspects.homelab.glance.nixos = { config, ... }: {
     nice.web.services.glance = {
       port = 8083;
       lan = true;
@@ -117,8 +117,8 @@ _: {
               {
                 size = "full";
                 widgets = [
-                  {type = "hacker-news";}
-                  {type = "lobsters";}
+                  { type = "hacker-news"; }
+                  { type = "lobsters"; }
                   {
                     type = "rss";
                     title = "Tech News";
@@ -153,13 +153,11 @@ _: {
                     type = "monitor";
                     title = "Services";
                     cache = "1m";
-                    sites =
-                      map (svc: {
-                        inherit (svc.tile) title icon;
-                        inherit (svc) url;
-                        "check-url" = "http://127.0.0.1:${toString svc.port}";
-                      })
-                      (builtins.filter (svc: svc.tile != null) config.nice.web.ordered);
+                    sites = map (svc: {
+                      inherit (svc.tile) title icon;
+                      inherit (svc) url;
+                      "check-url" = "http://127.0.0.1:${toString svc.port}";
+                    }) (builtins.filter (svc: svc.tile != null) config.nice.web.ordered);
                   }
                 ];
               }

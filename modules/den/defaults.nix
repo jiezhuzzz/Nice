@@ -2,21 +2,32 @@
   den,
   lib,
   ...
-}: let
+}:
+let
   # llm-agents' cache. It serves a build only while llm-agents' locked nixpkgs
   # yields the same derivation as ours, since llm-agents follows our nixpkgs.
   numtideCache = {
-    extra-substituters = ["https://cache.numtide.com"];
-    extra-trusted-public-keys = ["niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="];
+    extra-substituters = [ "https://cache.numtide.com" ];
+    extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
   };
-in {
-  den.systems = ["x86_64-linux" "aarch64-darwin"];
+in
+{
+  den.systems = [
+    "x86_64-linux"
+    "aarch64-darwin"
+  ];
 
   den.default = {
-    nixos = {pkgs, ...}: {
+    nixos = { pkgs, ... }: {
       system.stateVersion = lib.mkDefault "26.05";
 
-      nix.settings = {experimental-features = ["nix-command" "flakes"];} // numtideCache;
+      nix.settings = {
+        experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
+      }
+      // numtideCache;
 
       programs.nix-ld.enable = true;
 
@@ -36,11 +47,9 @@ in {
 
       # Determinate Nix owns /etc/nix/nix.conf and leaves nix.settings unused
       # (nix.enable = false); its daemon reads extra settings only from here.
-      environment.etc."nix/nix.custom.conf".text =
-        lib.generators.toKeyValue {
-          mkKeyValue = lib.generators.mkKeyValueDefault {mkValueString = lib.concatStringsSep " ";} " = ";
-        }
-        numtideCache;
+      environment.etc."nix/nix.custom.conf".text = lib.generators.toKeyValue {
+        mkKeyValue = lib.generators.mkKeyValueDefault { mkValueString = lib.concatStringsSep " "; } " = ";
+      } numtideCache;
     };
 
     os.home-manager = {
@@ -57,14 +66,14 @@ in {
       backupFileExtension = "bak";
     };
 
-    includes = [den.batteries."inputs'"];
+    includes = [ den.batteries."inputs'" ];
   };
 
-  den.schema.user.classes = lib.mkDefault ["homeManager"];
+  den.schema.user.classes = lib.mkDefault [ "homeManager" ];
 
   den.schema.host.includes = [
     den.batteries.hostname
     den.batteries.mutual-provider
-    ({host, ...}: {darwin.networking.computerName = host.hostName;})
+    ({ host, ... }: { darwin.networking.computerName = host.hostName; })
   ];
 }

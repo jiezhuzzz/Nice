@@ -1,7 +1,7 @@
 # SAFETY: no firewall port. RSSHub has no auth and every route fetches an
 # arbitrary upstream, so a LAN port would be a free fetch proxy.
 {
-  den.aspects.homelab.rsshub.nixos = {config, ...}: {
+  den.aspects.homelab.rsshub.nixos = { config, ... }: {
     nice.web.services.rsshub = {
       port = 1200;
       order = 100;

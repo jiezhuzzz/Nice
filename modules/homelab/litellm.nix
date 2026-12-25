@@ -1,5 +1,5 @@
 {
-  den.aspects.homelab.litellm.nixos = {config, ...}: {
+  den.aspects.homelab.litellm.nixos = { config, ... }: {
     services.litellm = {
       enable = true;
       host = "127.0.0.1";

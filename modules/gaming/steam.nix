@@ -1,12 +1,12 @@
 {
   den.aspects.gaming.steam = {
-    user.extraGroups = ["games"];
+    user.extraGroups = [ "games" ];
 
-    nixos = {pkgs, ...}: {
+    nixos = { pkgs, ... }: {
       programs.steam = {
         enable = true;
 
-        extraCompatPackages = [pkgs.proton-ge-bin];
+        extraCompatPackages = [ pkgs.proton-ge-bin ];
 
         # --hdr-enabled needs the gamescope-wsi layer inside Steam's FHS runtime.
         extraPackages = with pkgs; [
@@ -39,7 +39,7 @@
       # client state in ~/.local/share/Steam/{config,steamapps}/libraryfolders.vdf,
       # added by hand. Edit both vdfs only with Steam stopped, since Steam
       # rewrites them on exit.
-      users.groups.games = {};
+      users.groups.games = { };
     };
   };
 }

@@ -1,8 +1,8 @@
 _: {
-  den.aspects.desktop.noctalia.shell.homeManager = {pkgs, ...}: {
+  den.aspects.desktop.noctalia.shell.homeManager = { pkgs, ... }: {
     # noctalia sets the desktop's color-scheme with `gsettings` or `dconf`,
     # whichever it finds, and a systemd unit's PATH promises neither.
-    nice.noctalia.extraPackages = [pkgs.dconf];
+    nice.noctalia.extraPackages = [ pkgs.dconf ];
 
     # noctalia sends READY=1, but home-manager's unit, unlike upstream's, does
     # not wait for it.
@@ -19,9 +19,15 @@ _: {
           scale = 1.5;
           smart_auto_hide = true;
           reserve_space = false;
-          start = ["workspaces"];
-          center = ["clock"];
-          end = ["media" "tray" "clipboard" "battery" "session"];
+          start = [ "workspaces" ];
+          center = [ "clock" ];
+          end = [
+            "media"
+            "tray"
+            "clipboard"
+            "battery"
+            "session"
+          ];
         };
 
         shell = {
@@ -98,11 +104,11 @@ _: {
           # The built-in templates rewrite other apps' home-manager-owned config
           # files in place, failing the next activation with "would be
           # clobbered". Enabling one in the settings GUI overrides this.
-          templates.builtin_ids = [];
+          templates.builtin_ids = [ ];
         };
       };
     };
 
-    home.packages = [pkgs.papirus-icon-theme];
+    home.packages = [ pkgs.papirus-icon-theme ];
   };
 }

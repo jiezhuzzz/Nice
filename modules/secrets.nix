@@ -1,6 +1,8 @@
-{lib, ...}: let
-  scoped = scope: lib.mapAttrs (_: file: {inherit file scope;});
-in {
+{ lib, ... }:
+let
+  scoped = scope: lib.mapAttrs (_: file: { inherit file scope; });
+in
+{
   nice.secrets =
     scoped "personal" {
       github-ssh-key = "ssh/github.age";

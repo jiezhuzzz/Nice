@@ -7,15 +7,15 @@
 #
 # Each feature is gated on the presence of its config section, so the empty
 # attrsets below are meaningful: `summary = {}` renders `[ai.summary]`.
-{inputs, ...}: {
+{ inputs, ... }: {
   flake-file.inputs.xuewen = {
     url = "github:r3clab/Xuewen";
     inputs.nixpkgs.follows = "nixpkgs";
     inputs.treefmt-nix.follows = "treefmt-nix";
   };
 
-  den.aspects.homelab.xuewen.nixos = {config, ...}: {
-    imports = [inputs.xuewen.nixosModules.default];
+  den.aspects.homelab.xuewen.nixos = { config, ... }: {
+    imports = [ inputs.xuewen.nixosModules.default ];
 
     nice.web.services.xuewen = {
       port = 8087;
@@ -68,10 +68,10 @@
           api_key = "litellm-local";
           # Must match a model_name in litellm.nix.
           model = "Claude Haiku 4.5";
-          summary = {};
-          citations = {};
-          daily = {};
-          translate = {};
+          summary = { };
+          citations = { };
+          daily = { };
+          translate = { };
 
           # dims must match what the API returns or the embedder aborts. Changing
           # either means `xuewen index rebuild --vectors-only`.
@@ -81,8 +81,8 @@
           };
 
           agent = {
-            claude_code = {};
-            codex = {};
+            claude_code = { };
+            codex = { };
           };
         };
       };

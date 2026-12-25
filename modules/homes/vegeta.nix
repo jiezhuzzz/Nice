@@ -1,3 +1,3 @@
-{den, ...}: {
-  den.aspects.vegeta.includes = [den.aspects.standalone];
+{ den, ... }: {
+  den.aspects.vegeta.includes = [ den.aspects.standalone ];
 }

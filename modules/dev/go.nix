@@ -1,5 +1,5 @@
 {
-  den.aspects.go.homeManager = {config, ...}: {
+  den.aspects.go.homeManager = { config, ... }: {
     programs.go = {
       enable = true;
       # Toolchains come from per-project dev shells.

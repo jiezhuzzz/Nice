@@ -1,4 +1,4 @@
-{fetchzip}:
+{ fetchzip }:
 fetchzip rec {
   pname = "templater-obsidian";
   version = "2.27.0";

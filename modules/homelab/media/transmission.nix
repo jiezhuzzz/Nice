@@ -1,6 +1,6 @@
 # SAFETY: RPC has no password; rpc-whitelist is the only gate on :9091.
 {
-  den.aspects.homelab.media.transmission.nixos = {config, ...}: {
+  den.aspects.homelab.media.transmission.nixos = { config, ... }: {
     nice.web.services.transmission = {
       port = 9091;
       lan = true;

@@ -1,6 +1,8 @@
-{pkgs}: let
+{ pkgs }:
+let
   inherit (pkgs) lib;
-in {
+in
+{
   # Verified against claude-code 2.1.222: a PreToolUse hook is consulted before
   # the permission rules, so its reason is what the model sees; each guard's
   # `deny` list is only a backstop for a hook that errors and fails open.
@@ -10,26 +12,30 @@ in {
   #
   # `keywords` must be a lowercase superset of what the checks in `text` can
   # match.
-  mkGuardHook = name: keywords: text:
+  mkGuardHook =
+    name: keywords: text:
     pkgs.writeShellApplication {
       inherit name;
-      runtimeInputs = [pkgs.jq pkgs.gnused pkgs.gawk];
-      text =
-        ''
-          input=$(cat)
+      runtimeInputs = [
+        pkgs.jq
+        pkgs.gnused
+        pkgs.gawk
+      ];
+      text = ''
+        input=$(cat)
 
-          case "''${input,,}" in
-            ${lib.concatMapStringsSep " | " (k: "*${lib.escapeShellArg (lib.toLower k)}*") keywords}) ;;
-            *) exit 0 ;;
-          esac
+        case "''${input,,}" in
+          ${lib.concatMapStringsSep " | " (k: "*${lib.escapeShellArg (lib.toLower k)}*") keywords}) ;;
+          *) exit 0 ;;
+        esac
 
-          deny() {
-            jq -nc --arg reason "$1" \
-              '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$reason}}'
-            exit 0
-          }
-        ''
-        + text;
+        deny() {
+          jq -nc --arg reason "$1" \
+            '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$reason}}'
+          exit 0
+        }
+      ''
+      + text;
     };
 
   # Guards match `cmd`, which has no heredoc bodies and no separators inside

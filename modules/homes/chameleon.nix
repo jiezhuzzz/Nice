@@ -1,8 +1,11 @@
 # The one home that receives a forwarded agent (the `cc` blocks in
 # modules/ssh/ssh.nix), which is also what holds its signing key.
-{den, ...}: {
+{ den, ... }: {
   den.aspects.chameleon = {
-    includes = [den.aspects.standalone den.aspects.git-signing];
+    includes = [
+      den.aspects.standalone
+      den.aspects.git-signing
+    ];
 
     # ForwardAgent's per-connection $SSH_AUTH_SOCK dies on disconnect, while
     # long-lived zellij panes keep the old value. .profile runs before .bashrc, so

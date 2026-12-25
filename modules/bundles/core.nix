@@ -1,4 +1,4 @@
-{den, ...}: {
+{ den, ... }: {
   den.aspects.core = {
     includes = with den.aspects; [
       cli-packages
@@ -32,10 +32,10 @@
       gh
     ];
 
-    homeManager = {config, ...}: {
+    homeManager = { config, ... }: {
       home.preferXdgDirectories = true;
       xdg.enable = true;
-      home.sessionPath = ["${config.home.homeDirectory}/.local/bin"];
+      home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
       # SSH does not forward COLORTERM, and every terminal in use renders truecolor.
       home.sessionVariables.COLORTERM = "truecolor";
       programs.man.generateCaches = false;

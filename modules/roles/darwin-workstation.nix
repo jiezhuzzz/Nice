@@ -1,11 +1,11 @@
-{den, ...}: {
+{ den, ... }: {
   den.aspects.darwin-workstation = {
-    includes = [den.aspects.fonts];
+    includes = [ den.aspects.fonts ];
 
-    darwin = {pkgs, ...}: {
+    darwin = { pkgs, ... }: {
       nix.enable = false;
 
-      environment.systemPackages = [pkgs.git];
+      environment.systemPackages = [ pkgs.git ];
     };
 
     provides.to-users.includes = with den.aspects; [

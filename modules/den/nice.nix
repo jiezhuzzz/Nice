@@ -2,14 +2,17 @@
   config,
   lib,
   ...
-}: let
+}:
+let
   inherit (lib) mkOption types;
-  fixed = type: default:
+  fixed =
+    type: default:
     mkOption {
       inherit type default;
       readOnly = true;
     };
-in {
+in
+{
   options.nice = {
     fixed = fixed types.raw fixed;
 

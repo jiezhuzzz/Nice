@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop.helium.homeManager = {pkgs, ...}: {
+  den.aspects.desktop.helium.homeManager = { pkgs, ... }: {
     # home-manager's `programs.chromium` is deliberately unused: it applies flags
     # by way of `package.override { commandLineArgs = ...; }`, which this package
     # does not take, and it writes extensions and policies into ~/.config/chromium,

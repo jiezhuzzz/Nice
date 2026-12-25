@@ -1,4 +1,5 @@
-{lib}: let
+{ lib }:
+let
   hosts = [
     "github.com"
     "www.github.com"
@@ -136,45 +137,53 @@
     }
 
   '';
-in {
-  keywords = ["github"];
+in
+{
+  keywords = [ "github" ];
   deny =
     map (host: "WebFetch(domain:${host})") hosts
-    ++ lib.concatMap (tool: map (pattern: "Bash(${tool} ${pattern})") (["*://github.com*"] ++ map (host: "*${host}*") (lib.remove "github.com" hosts))) ["curl" "wget"];
+    ++
+      lib.concatMap
+        (
+          tool:
+          map (pattern: "Bash(${tool} ${pattern})") (
+            [ "*://github.com*" ] ++ map (host: "*${host}*") (lib.remove "github.com" hosts)
+          )
+        )
+        [
+          "curl"
+          "wget"
+        ];
   script = {
-    Bash =
-      mapper
-      + ''
-        while IFS= read -r segment; do
-          read -ra toks <<<"$segment"
-          i=0
-          while [[ ''${toks[i]-} =~ ^[A-Za-z_][A-Za-z0-9_]*= || ''${toks[i]-} == env ]]; do
-            i=$((i + 1))
-          done
-          program=''${toks[i]-}
-          case ''${program##*/} in
-            curl | wget | xh | aria2c | http | https | httpie | w3m | lynx) ;;
-            *) continue ;;
-          esac
-          for tok in "''${toks[@]:i+1}"; do
-            if [[ $tok == "#"* ]]; then
-              break
-            fi
-            [[ ''${tok,,} == *github* ]] || continue
-            if github_cli_host "$(url_host "$tok")"; then
-              deny "Fetching GitHub with curl/wget is not how this machine reads it: the request is unauthenticated, so private repos 404 and the anonymous rate limit applies, and an HTML page buries the record you actually want. The gh CLI is installed and already logged in. Use this instead: $(gh_for_url "$tok") — 'gh api <endpoint>' reaches anything else in the REST API (--paginate for lists, --jq to filter), and 'gh release download' / 'gh repo clone' pull files down. ${scope} git over https is untouched, so 'git clone https://github.com/...' is fine. Do not work around this with a different downloader."
-            fi
-          done
-        done <<<"''${cmd//[;&|()\`]/$'\n'}"
-      '';
+    Bash = mapper + ''
+      while IFS= read -r segment; do
+        read -ra toks <<<"$segment"
+        i=0
+        while [[ ''${toks[i]-} =~ ^[A-Za-z_][A-Za-z0-9_]*= || ''${toks[i]-} == env ]]; do
+          i=$((i + 1))
+        done
+        program=''${toks[i]-}
+        case ''${program##*/} in
+          curl | wget | xh | aria2c | http | https | httpie | w3m | lynx) ;;
+          *) continue ;;
+        esac
+        for tok in "''${toks[@]:i+1}"; do
+          if [[ $tok == "#"* ]]; then
+            break
+          fi
+          [[ ''${tok,,} == *github* ]] || continue
+          if github_cli_host "$(url_host "$tok")"; then
+            deny "Fetching GitHub with curl/wget is not how this machine reads it: the request is unauthenticated, so private repos 404 and the anonymous rate limit applies, and an HTML page buries the record you actually want. The gh CLI is installed and already logged in. Use this instead: $(gh_for_url "$tok") — 'gh api <endpoint>' reaches anything else in the REST API (--paginate for lists, --jq to filter), and 'gh release download' / 'gh repo clone' pull files down. ${scope} git over https is untouched, so 'git clone https://github.com/...' is fine. Do not work around this with a different downloader."
+          fi
+        done
+      done <<<"''${cmd//[;&|()\`]/$'\n'}"
+    '';
 
-    WebFetch =
-      mapper
-      + ''
-        url=$(jq -r '.tool_input.url // ""' <<<"$input")
-        if github_cli_host "$(url_host "$url")"; then
-          deny "GitHub is read through the gh CLI here, never fetched as a web page: the fetch is unauthenticated, so private repos 404 and the anonymous rate limit applies, and the HTML hands back the furniture around the record instead of the record — a PR without its diff or review threads, a file inside a viewer, a run without its logs. Use this instead: $(gh_for_url "$url") — 'gh api <endpoint>' reaches anything else in the REST API (--paginate for lists, --jq to filter). ${scope}"
-        fi
-      '';
+    WebFetch = mapper + ''
+      url=$(jq -r '.tool_input.url // ""' <<<"$input")
+      if github_cli_host "$(url_host "$url")"; then
+        deny "GitHub is read through the gh CLI here, never fetched as a web page: the fetch is unauthenticated, so private repos 404 and the anonymous rate limit applies, and the HTML hands back the furniture around the record instead of the record — a PR without its diff or review threads, a file inside a viewer, a run without its logs. Use this instead: $(gh_for_url "$url") — 'gh api <endpoint>' reaches anything else in the REST API (--paginate for lists, --jq to filter). ${scope}"
+      fi
+    '';
   };
 }

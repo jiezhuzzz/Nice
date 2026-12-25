@@ -2,7 +2,8 @@
   fetchurl,
   lib,
   linkFarm,
-}: let
+}:
+let
   version = "9.0.0";
   hashes = {
     "main.js" = "sha256-91TgzmUj5DO/+OeZWoSPfX+sIFOZ+as7ElhDAmH9kMQ=";
@@ -10,14 +11,20 @@
     "styles.css" = "sha256-UAhHYNqSelv1rBudO5YNxS4dCjv2kOVN+PTXb4ISYow=";
   };
 in
-  (linkFarm "obsidian-minimal-settings-${version}" (lib.mapAttrs (name: hash:
+(linkFarm "obsidian-minimal-settings-${version}" (
+  lib.mapAttrs (
+    name: hash:
     fetchurl {
       url = "https://github.com/kepano/obsidian-minimal-settings/releases/download/${version}/${name}";
       inherit hash;
-    })
-  hashes)).overrideAttrs (prev: {
+    }
+  ) hashes
+)).overrideAttrs
+  (prev: {
     inherit version;
     # Spares home-manager reading manifest.json out of the fetched plugin while
     # evaluating, which needs a builder for the host's platform.
-    passthru = prev.passthru // {manifestId = "obsidian-minimal-settings";};
+    passthru = prev.passthru // {
+      manifestId = "obsidian-minimal-settings";
+    };
   })

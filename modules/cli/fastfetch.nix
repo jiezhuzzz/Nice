@@ -1,5 +1,5 @@
 {
-  den.aspects.fastfetch.homeManager = {pkgs, ...}: {
+  den.aspects.fastfetch.homeManager = { pkgs, ... }: {
     programs.fastfetch = {
       enable = true;
       # The zpool module dlopens libzfs at runtime; the nixpkgs wrapper only

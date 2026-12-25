@@ -1,5 +1,5 @@
 {
-  den.aspects.fzf.homeManager = {config, ...}: {
+  den.aspects.fzf.homeManager = { config, ... }: {
     programs.fzf = {
       enable = true;
 
@@ -8,6 +8,8 @@
       historyWidget.fish.command = "";
     };
 
-    nice.appearance.env.FZF_DEFAULT_OPTS_FILE = config.nice.theme.pair (variant: "${config.catppuccin.sources.fzf}/catppuccin-fzf-${variant.flavor}.rc");
+    nice.appearance.env.FZF_DEFAULT_OPTS_FILE = config.nice.theme.pair (
+      variant: "${config.catppuccin.sources.fzf}/catppuccin-fzf-${variant.flavor}.rc"
+    );
   };
 }

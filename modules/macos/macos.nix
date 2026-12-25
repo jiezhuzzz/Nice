@@ -1,3 +1,3 @@
-{den, ...}: {
-  den.aspects.macos.includes = [den.aspects.macos._];
+{ den, ... }: {
+  den.aspects.macos.includes = [ den.aspects.macos._ ];
 }

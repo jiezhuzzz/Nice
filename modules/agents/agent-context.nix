@@ -2,7 +2,8 @@
   lib,
   nice,
   ...
-}: let
+}:
+let
   python = ''
     # Python
 
@@ -35,7 +36,7 @@
 
     - Never hand-wrap text to a column width. Layout is the formatter's job, not something to do by hand.
     - Markdown: write each paragraph and each bullet as one line, however long, and let the editor soft-wrap it. Never insert a line break mid-sentence or at ~80 characters. Tables and fenced code blocks are content rather than prose — leave those laid out as written.
-    - Code: never break a line just to hit a width, and never pad with spaces to align things into columns. Write it plainly and run the project's formatter — `nix fmt` (alejandra) here, otherwise whatever the repo configures: prettier, `ruff format`, `rustfmt`, `gofmt`.
+    - Code: never break a line just to hit a width, and never pad with spaces to align things into columns. Write it plainly and run the project's formatter — `nix fmt` (nixfmt) here, otherwise whatever the repo configures: prettier, `ruff format`, `rustfmt`, `gofmt`.
     - The one exception is text no formatter reflows: comments and docstrings. Match the file being edited — where its comments wrap at ~80 columns, keep wrapping to match, since nothing will do it afterwards.
   '';
 
@@ -60,10 +61,18 @@
     - Do not assume the dev shell is active. It is active only when `$IN_NIX_SHELL` or `$DIRENV_DIR` is set, and several of these repos have no `.envrc` — a plain session then starts *outside* the dev shell, with its tools simply absent from `PATH`. Check rather than guess.
     - When a tool is missing, choose by where it lives. Listed in this project's `devShell`: `nix develop -c '<command>'`. Not listed there, which is the usual case for one-off utilities like `rg`, `strings` or `hexdump`: `nix shell nixpkgs#<package> -c '<command>'`, or `nix run nixpkgs#<package> -- <args>` when the package's own binary is all that is wanted. Each runs a fresh shell per invocation, so wrap every command — entering once does not persist.
     - Never install something to make a command work: no `nix-env -i`, no `nix profile add`, no `curl | sh`, no dropping a binary in `~/.local/bin`. A tool needed permanently belongs in a module in the NICE flake; everything else is ephemeral through `nix shell`.
-    - `nix fmt` is the formatter for a flake that defines one, and it needs no dev shell — the flake supplies its own. In NICE it runs treefmt (alejandra, statix, shellcheck, shfmt, actionlint) across the tree.
+    - `nix fmt` is the formatter for a flake that defines one, and it needs no dev shell — the flake supplies its own. In NICE it runs treefmt (nixfmt, statix, shellcheck, shfmt, actionlint) across the tree.
     - `flake.lock` is generated. Never hand-edit it: regenerate with `nix flake update` for every input, or `nix flake update <input>` for one.
     - When a `flake.nix` devShell exists but there is no `.envrc`, suggest adding one containing `use flake` (then `direnv allow`) so it loads automatically — but do not create or commit the file.
   '';
-in {
-  options.nice.agents.context = nice.fixed lib.types.str (builtins.concatStringsSep "\n" [python lineWrapping commentPolicy nixDevEnvironments]);
+in
+{
+  options.nice.agents.context = nice.fixed lib.types.str (
+    builtins.concatStringsSep "\n" [
+      python
+      lineWrapping
+      commentPolicy
+      nixDevEnvironments
+    ]
+  );
 }

@@ -1,4 +1,4 @@
-{inputs, ...}: {
+{ inputs, ... }: {
   flake-file.inputs = {
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
@@ -13,7 +13,7 @@
     };
   };
 
-  den.aspects.macos.homebrew.darwin = {config, ...}: {
+  den.aspects.macos.homebrew.darwin = { config, ... }: {
     imports = [
       inputs.nix-homebrew.darwinModules.nix-homebrew
     ];

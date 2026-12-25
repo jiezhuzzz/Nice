@@ -1,4 +1,4 @@
-{inputs, ...}: {
+{ inputs, ... }: {
   imports = [
     inputs.flake-file.flakeModules.dendritic
     inputs.den.flakeModules.dendritic
@@ -6,7 +6,7 @@
 
   flake-file = {
     description = "A nice configuration (laptop, mac, server, nas)";
-    formatter = pkgs: pkgs.alejandra;
+    formatter = pkgs: pkgs.nixfmt;
 
     inputs = {
       den.url = "github:denful/den/latest";
