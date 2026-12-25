@@ -25,6 +25,12 @@ in
 
     facts = {
       domain = fixed types.str "jiezhu.me";
+      homelab = fixed types.str "nixmachine.taile3de9d.ts.net";
+      uchicago = {
+        vpn = fixed types.str "vpn.uchicago.edu";
+        host = fixed types.str "linux.cs.uchicago.edu";
+        port = fixed types.port 2222;
+      };
     };
   };
 

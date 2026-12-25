@@ -8,6 +8,7 @@
     ghostty
     ssh-identities
     ssh-agent-keys
+    uchicago-vpn
     git-signing
     agenix-cli
   ];

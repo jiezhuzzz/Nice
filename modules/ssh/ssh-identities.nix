@@ -25,7 +25,9 @@
         "uc 192.5.86.* 192.5.87.*" = chameleon;
         "10.140.*.*" = chameleon;
         uchicago = lab // {
-          HostName = "linux.cs.uchicago.edu";
+          HostName = nice.facts.homelab;
+          Port = nice.facts.uchicago.port;
+          HostKeyAlias = nice.facts.uchicago.host;
           User = "jiezhu";
         };
         "goku vegeta" = lab // {
@@ -33,7 +35,7 @@
           User = "jiezzz";
         };
         nixmachine = home // {
-          HostName = "nixmachine.taile3de9d.ts.net";
+          HostName = nice.facts.homelab;
         };
         "192.168.86.*" = home;
       };
