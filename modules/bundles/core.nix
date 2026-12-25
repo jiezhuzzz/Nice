@@ -12,7 +12,6 @@
       eza
       fzf
       zellij
-      herdr
       zoxide
       fd
       fastfetch
