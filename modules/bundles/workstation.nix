@@ -9,6 +9,7 @@
     ssh-identities
     ssh-agent-keys
     uchicago-vpn
+    sing-box
     git-signing
     agenix-cli
   ];

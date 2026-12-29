@@ -10,6 +10,7 @@ in
       chameleon-ssh-key = "ssh/chameleon.age";
       lab-ssh-key = "ssh/lab.age";
       home-ssh-key = "ssh/home.age";
+      sing-box-outbound = "sing-box/outbound.age";
     }
     // scoped "homelab" {
       rclone-gdrive-token = "rclone/gdrive.age";
