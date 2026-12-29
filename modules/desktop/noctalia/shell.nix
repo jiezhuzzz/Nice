@@ -39,8 +39,6 @@ _: {
           # every GUI privilege prompt fails instead of asking.
           polkit_agent = true;
 
-          # SAFETY: plain suspend is omitted so every suspend goes through the
-          # lock-aware guard in sleep-guard.nix.
           session = {
             actions = [
               {
@@ -52,7 +50,11 @@ _: {
                 shortcut = "2";
               }
               {
+                # SAFETY: the built-in suspend actions make noctalia skip its
+                # lock before the next sleep. If the suspend fails, that next
+                # sleep is an unlocked lid close.
                 action = "lock_and_suspend";
+                command = "${pkgs.systemd}/bin/systemctl sleep";
                 shortcut = "3";
               }
               {
@@ -83,10 +85,11 @@ _: {
               timeout = 330;
               action = "screen_off";
             };
-            "lock-and-suspend" = {
+            sleep = {
               enabled = true;
               timeout = 600;
-              action = "lock_and_suspend";
+              action = "command";
+              command = "${pkgs.systemd}/bin/systemctl sleep";
             };
           };
         };

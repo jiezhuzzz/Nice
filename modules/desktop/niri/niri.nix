@@ -11,21 +11,7 @@
       }:
       let
         inherit (config.nice) theme;
-        noctalia = "${config.programs.noctalia.package}/bin/noctalia";
         colors = "${config.xdg.stateHome}/niri/colors.kdl";
-        handleLidClose = pkgs.writeShellScript "noctalia-handle-lid-close" ''
-          set -euo pipefail
-
-          outputs="$(${lib.getExe pkgs.niri} msg --json outputs)"
-          if ${lib.getExe pkgs.jq} -e '
-            [to_entries[] | select(.key != "eDP-1" and .value.logical != null)]
-            | length > 0
-          ' <<<"$outputs" >/dev/null; then
-            exit 0
-          fi
-
-          exec ${noctalia} msg session lock-and-suspend
-        '';
       in
       {
         # home-manager's wayland.windowManager.niri is deliberately unused: it also
@@ -34,7 +20,7 @@
         xdg.configFile."niri/config.kdl".source = pkgs.replaceVarsWith {
           src = ./config.kdl;
           replacements = {
-            inherit colors handleLidClose noctalia;
+            inherit colors;
             cursorTheme = theme.cursor.name;
             cursorSize = toString theme.cursor.size;
           };
