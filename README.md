@@ -17,7 +17,7 @@ Every host and home is declared in `modules/hosts.nix`, which says what each one
 | Host | Machine | Kind | System | Role | Files |
 |---|---|---|---|---|---|
 | `nixps` | Dell laptop | NixOS | x86_64-linux | `nixos-workstation` | `modules/hosts/nixps/`: `nixps.nix`, `hardware.nix`, `secureboot.nix`, `touchpad.nix` |
-| `nixmachine` | Framework Desktop, homelab server | NixOS | x86_64-linux | `nixos-server` | `modules/hosts/nixmachine/`: `nixmachine.nix`, `hardware.nix`, `disko.nix`, `loudness.nix` |
+| `nixmachine` | Framework Desktop, homelab server | NixOS | x86_64-linux | `nixos-server` | `modules/hosts/nixmachine/`: `nixmachine.nix`, `hardware.nix`, `disko.nix`, `alerts.nix`, `backup.nix`, `loudness.nix` |
 | `nixair` | Mac | nix-darwin | aarch64-darwin | `darwin-workstation` | `modules/hosts/nixair.nix` |
 | `nixmini` | Mac | nix-darwin | aarch64-darwin | `darwin-workstation` | `modules/hosts/nixmini/`: `nixmini.nix`, `shaders/` |
 | `nixneo` | Mac | nix-darwin | aarch64-darwin | `darwin-workstation` | `modules/hosts/nixneo.nix` |

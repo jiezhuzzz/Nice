@@ -12,7 +12,7 @@
       pkgs,
       lib,
       ...
-    }:
+    }@args:
     let
       inherit (config.nice.theme) variants;
 
@@ -62,7 +62,13 @@
         }
       '';
 
-      zellij = lib.getExe config.programs.zellij.package;
+      # logind gives an SSH session no memory limit, so a host that caps the user
+      # manager's user.slice gets zellij, and all that runs in it, moved in there.
+      zellij =
+        lib.optionalString (
+          args.osConfig.systemd.user.slices or { } ? user
+        ) "systemd-run --user --scope --quiet --slice=user.slice --property=OOMPolicy=continue "
+        + lib.getExe config.programs.zellij.package;
     in
     {
       xdg.configFile."zellij/plugins/nicebar.wasm".source = pkgs.zellij-nicebar;

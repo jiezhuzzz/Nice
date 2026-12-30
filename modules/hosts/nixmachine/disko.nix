@@ -98,7 +98,12 @@
                 type = "filesystem";
                 format = "vfat";
                 mountpoint = espMount;
-                mountOptions = [ "umask=0077" ];
+                # Either NVMe may be the dead one: without nofail its missing ESP
+                # drops boot into emergency mode.
+                mountOptions = [
+                  "umask=0077"
+                  "nofail"
+                ];
               };
             };
             special = {
@@ -307,12 +312,24 @@
           autosnap = true;
           autoprune = true;
         };
+        # Enough to undo a bad delete in data that can be downloaded again.
+        templates.undo = {
+          hourly = 0;
+          daily = 7;
+          monthly = 0;
+          yearly = 0;
+          autosnap = true;
+          autoprune = true;
+        };
         datasets = {
+          "rpool/home".useTemplate = [ "durable" ];
+          "rpool/var".useTemplate = [ "durable" ];
           "tank/research/outputs" = {
             useTemplate = [ "durable" ];
             recursive = true;
           };
           "tank/photos".useTemplate = [ "durable" ];
+          "tank/media".useTemplate = [ "undo" ];
           "tank/backups".useTemplate = [ "durable" ];
         };
       };

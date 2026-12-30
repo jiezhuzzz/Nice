@@ -20,5 +20,7 @@ in
       miniflux-admin-credentials = "miniflux/admin-credentials.age";
       stirling-pdf-admin = "stirling-pdf/admin.age";
       jie-password-hash = "users/jie-password-hash.age";
+      ntfy-topic = "ntfy/topic.age";
+      restic-password = "restic/password.age";
     };
 }
