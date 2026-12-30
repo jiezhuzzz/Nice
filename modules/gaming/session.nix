@@ -41,6 +41,19 @@
         game-stop
       ];
 
+      # Every display manager turns it on, with 700 MB of voices.
+      services.speechd.enable = false;
+
+      # Big Picture's Shutdown and Restart ask logind to do it, and the seat's user
+      # needs no password for that, but the box also runs the 24/7 homelab. Leave
+      # with its plain "Exit". sudo and the power button do not go through polkit.
+      # The set-reboot-* actions are here because logind's policy has them imply reboot.
+      security.polkit.extraConfig = ''
+        polkit.addRule(function (action, subject) {
+          if (/^org\.freedesktop\.login1\.(power-off|reboot|set-reboot)/.test(action.id)) return polkit.Result.AUTH_ADMIN;
+        });
+      '';
+
       # Setting initial_session flips services.greetd.restart to false by default,
       # so the autologin fires exactly once.
       services.greetd = {

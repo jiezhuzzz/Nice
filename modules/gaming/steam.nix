@@ -33,7 +33,12 @@
       # capabilities but not setuid".
       programs.gamescope.enable = true;
 
-      programs.gamemode.enable = true;
+      # GE-Proton uses it by default, but nothing loads it.
+      boot.kernelModules = [ "ntsync" ];
+
+      # The 8BitDo receiver gives up on Xbox mode when no driver claims it within a
+      # second, before the root is mounted, and ends as a Switch pad that fails.
+      boot.initrd.kernelModules = [ "xpad" ];
 
       # Registering /scratch/games as a Steam library is NOT declarable: it is Steam
       # client state in ~/.local/share/Steam/{config,steamapps}/libraryfolders.vdf,

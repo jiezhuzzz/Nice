@@ -42,6 +42,10 @@
                 "node.name" = "loudness_sink";
                 "node.description" = "Loudness (console-style)";
                 "media.class" = "Audio/Sink";
+                # WirePlumber puts it in front of the TV for every stream. As a plain
+                # sink it gets none, because the TV is the default one.
+                "filter.smart" = true;
+                "filter.smart.target"."node.name" = "alsa_output.pci-0000_c3_00.1.hdmi-stereo-extra1";
                 "audio.channels" = 2;
                 "audio.position" = [
                   "FL"
@@ -56,7 +60,6 @@
                   "FL"
                   "FR"
                 ];
-                "target.object" = "alsa_output.pci-0000_c3_00.1.hdmi-stereo-extra1";
               };
             };
           }
