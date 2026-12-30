@@ -58,7 +58,10 @@
           Group = user.group;
           ExecStart = "${media-filer}/bin/media-filer ${queue}";
 
+          # The library is shared with the media group, this home is not.
+          UMask = "0002";
           StateDirectory = "media-filer";
+          StateDirectoryMode = "0700";
           Environment = [
             "HOME=${user.home}"
             "MEDIA_FILER_ROOT=${config.nice.media.root}"

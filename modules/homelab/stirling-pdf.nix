@@ -19,6 +19,8 @@
       environmentFiles = [ config.age.secrets.stirling-pdf-admin.path ];
     };
 
+    systemd.services.stirling-pdf.serviceConfig.Restart = "on-failure";
+
     # Upstream has no openFirewall option.
     networking.firewall.allowedTCPPorts = [ config.nice.web.services.pdf.port ];
   };

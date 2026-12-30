@@ -32,5 +32,6 @@
         rpc-host-whitelist-enabled = false; # avoid 403 when hitting the UI by IP
       };
     };
+    systemd.services.transmission.serviceConfig.Restart = "on-failure";
   };
 }

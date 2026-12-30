@@ -16,5 +16,30 @@
       enable = true;
       settings.PORT = config.nice.web.services.rsshub.port;
     };
+
+    systemd.services.rsshub.serviceConfig = {
+      CapabilityBoundingSet = "";
+      LockPersonality = true;
+      PrivateDevices = true;
+      ProtectClock = true;
+      ProtectHostname = true;
+      ProtectKernelLogs = true;
+      RestrictAddressFamilies = [
+        "AF_INET"
+        "AF_INET6"
+        "AF_NETLINK"
+        "AF_UNIX"
+      ];
+      RestrictNamespaces = true;
+      RestrictRealtime = true;
+      SystemCallArchitectures = "native";
+      # Node calls fchown when it copies a file, and V8 uses memory protection keys.
+      SystemCallFilter = [
+        "@system-service"
+        "@pkey"
+        "~@privileged"
+        "@chown"
+      ];
+    };
   };
 }

@@ -27,6 +27,10 @@
         ROCKET_PORT = config.nice.web.services.vault.port;
 
         SIGNUPS_ALLOWED = false;
+
+        # SAFETY: caddy overwrites this one, but passes on a client's own X-Real-IP,
+        # the default.
+        IP_HEADER = "X-Forwarded-For";
       };
     };
   };

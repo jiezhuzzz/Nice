@@ -16,6 +16,11 @@
           "/config/metatube.db"
           "-db-auto-migrate"
         ];
+        capabilities.ALL = false;
+        extraOptions = [
+          "--read-only"
+          "--security-opt=no-new-privileges"
+        ];
       };
     };
 

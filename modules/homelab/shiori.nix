@@ -24,6 +24,7 @@
       port = config.nice.web.services.shiori.port;
     };
 
+    systemd.services.shiori.serviceConfig.Restart = "on-failure";
     systemd.services.shiori.environment = {
       SHIORI_SSO_PROXY_AUTH_ENABLED = "true";
       SHIORI_SSO_PROXY_AUTH_HEADER_NAME = "Remote-User";
