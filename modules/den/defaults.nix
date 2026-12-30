@@ -18,7 +18,7 @@ in
   ];
 
   den.default = {
-    nixos = { pkgs, ... }: {
+    nixos = { config, pkgs, ... }: {
       system.stateVersion = lib.mkDefault "26.05";
 
       nix.settings = {
@@ -28,6 +28,13 @@ in
         ];
       }
       // numtideCache;
+      nix.channel.enable = false;
+
+      # Keeps every generation the boot menu lists. `nix-collect-garbage -d` does not.
+      programs.nh.clean = {
+        enable = true;
+        extraArgs = "--keep ${toString config.boot.loader.systemd-boot.configurationLimit} --keep-since 14d --no-gcroots";
+      };
 
       programs.nix-ld.enable = true;
 

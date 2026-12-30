@@ -24,12 +24,6 @@
               alignment = "left";
               segments = [
                 {
-                  type = "text";
-                  style = "plain";
-                  foreground = "p:mauve";
-                  template = "{{ with .Env.ZMX_SESSION }}{{ . }} {{ end }}";
-                }
-                {
                   type = "path";
                   style = "plain";
                   foreground = "p:pink";

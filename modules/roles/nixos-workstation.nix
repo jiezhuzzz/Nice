@@ -11,7 +11,6 @@
     provides.to-users.includes = with den.aspects; [
       desktop
       workstation
-      shpool
       zathura
     ];
   };

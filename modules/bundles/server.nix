@@ -3,6 +3,5 @@
     core
     bash
     oh-my-posh
-    shpool
   ];
 }
