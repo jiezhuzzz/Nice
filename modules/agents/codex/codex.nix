@@ -48,6 +48,8 @@
       );
     in
     {
+      home.packages = lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.bubblewrap;
+
       programs.codex = {
         enable = true;
         package = inputs'.llm-agents.packages.codex;
